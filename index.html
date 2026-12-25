@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c35">
+  <title>WORKLOG PRO — Catatan Kerja Profesional</title>
+  <style>
+    :root{
+      --navy:#101c35;--navy-2:#172642;--navy-3:#223653;--gold:#d4af62;
+      --gold-soft:#f5ecd8;--bg:#f4f6fa;--white:#fff;--ink:#1c2940;
+      --muted:#8290a5;--line:#e8ecf2;--green:#23866a;--green-soft:#e7f5ef;
+      --blue:#4776bd;--blue-soft:#eaf1fb;--orange:#c98532;--orange-soft:#fff3e3;
+      --red:#bd5a5a;--shadow:0 12px 35px rgba(16,28,53,.07);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}
+    .app{min-height:100vh}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:258px;background:var(--navy);color:#dce4ef;padding:25px 17px;display:flex;flex-direction:column;z-index:20;transition:transform .25s}
+    .brand{display:flex;align-items:center;gap:12px;padding:3px 10px 29px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f1d99e,#bd9142);display:grid;place-items:center;color:var(--navy);font-weight:900;font-size:20px;box-shadow:0 6px 18px #0003}
+    .brand-name{font-size:16px;font-weight:800;letter-spacing:1.2px;color:#fff}.brand-sub{font-size:9px;letter-spacing:1.8px;color:#aab8ca;margin-top:4px}
+    .nav-label{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:#8393aa;padding:25px 12px 10px}
+    .nav{display:grid;gap:5px}.nav-btn{border:0;background:transparent;color:#b9c5d5;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:13px;text-align:left;font-size:13px;transition:.2s}
+    .nav-btn .ico{width:19px;text-align:center;font-size:16px}.nav-btn:hover{background:#ffffff12;color:#fff}.nav-btn.active{background:linear-gradient(90deg,#d4af62 0%,#b88d43 100%);color:#17233a;font-weight:750;box-shadow:0 7px 18px #0002}
+    .sidebar-bottom{margin-top:auto}.profile-mini{display:flex;align-items:center;gap:11px;padding:15px 10px 3px;border-top:1px solid #ffffff18}
+    .avatar{width:35px;height:35px;border-radius:50%;background:#e9d5a8;color:#26344b;display:grid;place-items:center;font-weight:800;font-size:12px}
+    .profile-name{font-size:12px;color:#fff;font-weight:700}.profile-role{font-size:10px;color:#9eacc0;margin-top:3px}
+    .main{margin-left:258px;min-height:100vh}.topbar{height:76px;background:#ffffffeb;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+    .top-left{display:flex;align-items:center;gap:14px}.menu-toggle{display:none;border:0;background:#f0f2f6;border-radius:10px;padding:9px 11px;color:var(--navy)}
+    .crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--ink);font-weight:700}
+    .top-right{display:flex;align-items:center;gap:18px}.date-chip{font-size:12px;color:#66758b}.status{display:flex;align-items:center;gap:7px;font-size:11px;color:#64748b;background:#f5f7fa;border:1px solid var(--line);padding:8px 11px;border-radius:20px}
+    .dot{width:7px;height:7px;border-radius:50%;background:#29a477;box-shadow:0 0 0 3px #29a47720}
+    .content{max-width:1500px;margin:auto;padding:30px 34px 55px}
+    .welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:25px}
+    .eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ad8742;font-weight:800;margin-bottom:9px}
+    h1{font-size:27px;letter-spacing:-.7px;margin:0;color:var(--navy)}.welcome p{font-size:13px;color:var(--muted);margin:8px 0 0}
+    .primary-btn{border:0;border-radius:11px;padding:12px 17px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;box-shadow:0 7px 16px #101c3520;display:inline-flex;align-items:center;gap:9px}
+    .primary-btn:hover{background:#213657}.secondary-btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font-size:12px;font-weight:650}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+    .stat-card,.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .stat-card{padding:19px 20px;position:relative;overflow:hidden}.stat-top{display:flex;align-items:center;justify-content:space-between}
+    .stat-label{font-size:11px;color:#7c899c;font-weight:650}.stat-icon{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;font-size:16px}
+    .stat-value{font-size:27px;font-weight:800;letter-spacing:-1px;margin:13px 0 5px;color:var(--navy)}
+    .stat-note{font-size:10px;color:#9aa5b4}.stat-note b{color:var(--green)}
+    .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr);gap:18px}
+    .panel{padding:21px;margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px;gap:12px}
+    .panel-title{font-size:14px;font-weight:800;color:var(--navy)}.panel-sub{font-size:10px;color:#9aa5b4;margin-top:5px}
+    .text-link{border:0;background:none;color:#a27a34;font-size:11px;font-weight:750}
+    .activity-list{display:grid}.activity{display:grid;grid-template-columns:38px 1fr auto;gap:12px;padding:14px 0;border-top:1px solid #f0f2f5;align-items:start}
+    .activity:first-child{border-top:0;padding-top:3px}.activity-icon{width:36px;height:36px;border-radius:11px;background:#f5f0e5;display:grid;place-items:center}
+    .activity-title{font-size:12px;font-weight:750;color:#27364d}.activity-desc{font-size:10px;color:#8b98aa;margin-top:5px;line-height:1.5}.activity-time{font-size:10px;color:#9aa5b4;white-space:nowrap}
+    .badge{font-size:9px;font-weight:750;padding:5px 8px;border-radius:20px;display:inline-block;white-space:nowrap}.done{background:var(--green-soft);color:var(--green)}.progress{background:var(--blue-soft);color:var(--blue)}.pending{background:var(--orange-soft);color:var(--orange)}
+    .agenda-list{display:grid;gap:12px}.agenda-item{display:grid;grid-template-columns:45px 1fr;gap:12px;align-items:center}
+    .agenda-date{border-radius:10px;background:#f6f1e6;text-align:center;padding:7px 3px;color:#96733a}.agenda-date b{display:block;font-size:17px;line-height:1.1}.agenda-date span{font-size:8px;text-transform:uppercase;font-weight:800;letter-spacing:1px}
+    .agenda-title{font-size:11px;font-weight:750;color:#344158}.agenda-meta{font-size:10px;color:#9aa5b4;margin-top:4px}
+    .progress-wrap{margin-top:20px}.progress-info{display:flex;justify-content:space-between;font-size:10px;color:#7f8da1;margin-bottom:8px}.progress-bar{height:7px;background:#eef1f5;border-radius:10px;overflow:hidden}.progress-fill{height:100%;width:68%;background:linear-gradient(90deg,#b68d49,#e4c77e);border-radius:10px}
+    .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick-action{border:1px solid var(--line);border-radius:13px;padding:15px 12px;background:#fff;text-align:left;transition:.2s}.quick-action:hover{border-color:#d4af62;transform:translateY(-2px)}.quick-ico{font-size:19px;margin-bottom:9px}.quick-title{font-size:11px;font-weight:750;color:#334158}.quick-desc{font-size:9px;color:#9aa5b4;margin-top:4px}
+    .page{display:none}.page.active{display:block}.page-heading{margin-bottom:22px}.page-heading h1{font-size:25px}.page-heading p{color:var(--muted);font-size:12px;margin:8px 0 0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:750;color:#526176}.field input,.field textarea,.field select{width:100%;border:1px solid #e3e8ef;border-radius:10px;padding:11px 12px;background:#fbfcfe;color:var(--ink);font-size:12px;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#c6a15a;box-shadow:0 0 0 3px #d4af6220}.field textarea{min-height:100px;resize:vertical}.form-actions{display:flex;gap:9px;margin-top:18px}
+    .empty-state{text-align:center;padding:35px 15px;color:#9aa5b4;font-size:12px}.empty-state span{font-size:27px;display:block;margin-bottom:10px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th{text-align:left;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#8b98aa;padding:12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #f0f2f5;font-size:11px;color:#536176}td strong{color:#29374e}
+    .filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.filter-row input,.filter-row select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;font-size:11px;color:#5d6b80}
+    .report-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.report-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}.report-card h3{font-size:12px;margin:0 0 7px}.report-card p{font-size:10px;color:#8b98aa;line-height:1.5;margin:0 0 14px}
+    .notice{padding:12px 14px;background:#fff8e9;border:1px solid #f0e2c2;border-radius:11px;color:#8a6a2e;font-size:10px;line-height:1.6;margin-bottom:18px}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.detail-cell{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.detail-cell.full{grid-column:1/-1}.detail-label{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:#96a1b0;font-weight:800;margin-bottom:6px}.detail-value{font-size:12px;line-height:1.65;color:#35445b;white-space:pre-wrap;overflow-wrap:anywhere}.row-actions{display:flex;gap:8px;flex-wrap:wrap}.row-actions button{border:0;background:none;color:#9b7739;font-size:10px;font-weight:750;padding:4px}.row-actions button.delete{color:#b65b5b}.mobile-nav{display:none}
+    @media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}
+    @media(max-width:760px){
+      .sidebar{transform:translateX(-100%);width:275px}.sidebar.open{transform:translateX(0);box-shadow:20px 0 60px #07132655}.main{margin-left:0}.topbar{height:64px;padding:0 17px}.menu-toggle{display:block}.date-chip{display:none}.content{padding:23px 16px 95px}.welcome{align-items:flex-start}.welcome h1{font-size:23px}.welcome p{max-width:245px;line-height:1.5}.welcome .primary-btn{font-size:0;padding:12px}.welcome .primary-btn span{font-size:17px}.stats{gap:10px}.stat-card{padding:15px}.stat-value{font-size:24px}.stat-label{font-size:10px}.panel{padding:17px}.quick-grid{grid-template-columns:repeat(3,1fr)}.quick-action{padding:12px 9px}.quick-title{font-size:10px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.report-cards{grid-template-columns:1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:15;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 25px #15233a0a}.mobile-nav button{border:0;background:none;color:#8793a5;font-size:9px;display:grid;gap:4px;justify-items:center;min-width:52px}.mobile-nav button span{font-size:17px}.mobile-nav button.active{color:#a27a34;font-weight:800}.status{font-size:0;padding:8px}.status .dot{width:8px;height:8px}.activity{grid-template-columns:35px 1fr}.activity-time{display:none}
+    }
+    @media(max-width:390px){.detail-grid{grid-template-columns:1fr}.detail-cell.full{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.stat-card{padding:12px}.stat-value{font-size:22px}.quick-grid{gap:6px}.quick-action{padding:10px 7px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">W</div><div><div class="brand-name">WORKLOG PRO</div><div class="brand-sub">DAILY WORK MANAGEMENT</div></div></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+      <button class="nav-btn" data-page="catatan"><span class="ico">✎</span>Catatan Harian</button>
+      <button class="nav-btn" data-page="agenda"><span class="ico">▣</span>Agenda Kerja</button>
+      <button class="nav-btn" data-page="disposisi"><span class="ico">⇥</span>Disposisi</button>
+      <button class="nav-btn" data-page="tugas"><span class="ico">☑</span>Tugas Saya</button>
+    </nav>
+    <div class="nav-label">Administrasi</div>
+    <nav class="nav">
+      <button class="nav-btn" data-page="laporan"><span class="ico">▤</span>Laporan</button>
+      <button class="nav-btn" data-page="arsip"><span class="ico">▧</span>Arsip Aktivitas</button>
+      <button class="nav-btn" data-page="pengaturan"><span class="ico">⚙</span>Pengaturan</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="profile-mini"><div class="avatar">SP</div><div><div class="profile-name">Pengguna Personal</div><div class="profile-role">Staf Sekretariat DPRD</div></div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left"><button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button><div class="crumb">Workspace <span style="color:#c2cad5">/</span> <strong id="crumbTitle">Dashboard</strong></div></div>
+      <div class="top-right"><div class="date-chip" id="topDate"></div><div class="status"><i class="dot"></i><span id="connectionText">Mode lokal · Siap digunakan</span></div></div>
+    </header>
+
+    <div class="content">
+      <section class="page active" id="page-dashboard">
+        <div class="welcome"><div><div class="eyebrow">PERSONAL WORKSPACE</div><h1 id="greeting">Selamat pagi!</h1><p>Kelola aktivitas, agenda, dan tindak lanjut pekerjaan lu dalam satu tempat.</p></div><button class="primary-btn" onclick="showPage('catatan')"><span>＋</span> Catat Aktivitas</button></div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Aktivitas Hari Ini</span><span class="stat-icon" style="background:#f5f0e5">✎</span></div><div class="stat-value" id="statActivities">0</div><div class="stat-note">Catatan pekerjaan tercatat</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Agenda Mendatang</span><span class="stat-icon" style="background:#eaf1fb">▣</span></div><div class="stat-value" id="statAgenda">0</div><div class="stat-note">Jadwal yang perlu diperhatikan</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Tugas Berjalan</span><span class="stat-icon" style="background:#fff3e3">◷</span></div><div class="stat-value" id="statTasks">0</div><div class="stat-note">Pekerjaan belum selesai</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Disposisi Aktif</span><span class="stat-icon" style="background:#e7f5ef">⇥</span></div><div class="stat-value" id="statDisposisi">0</div><div class="stat-note">Perlu tindak lanjut</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div>
+            <div class="panel"><div class="panel-head"><div><div class="panel-title">Aktivitas Terbaru</div><div class="panel-sub">Ringkasan catatan pekerjaan lu</div></div><button class="text-link" onclick="showPage('arsip')">Lihat semua →</button></div><div class="activity-list" id="recentActivities"><div class="empty-state"><span>🗒️</span>Belum ada aktivitas. Mulai catat pekerjaan hari ini.</div></div></div>
+            <div class="panel"><div class="panel-head"><div><div class="panel-title">Akses Cepat</div><div class="panel-sub">Buat catatan baru dengan cepat</div></div></div><div class="quick-grid">
+              <button class="quick-action" onclick="showPage('catatan')"><div class="quick-ico">📝</div><div class="quick-title">Catatan Harian</div><div class="quick-desc">Tambah aktivitas</div></button>
+              <button class="quick-action" onclick="showPage('agenda')"><div class="quick-ico">📅</div><div class="quick-title">Agenda Kerja</div><div class="quick-desc">Atur jadwal</div></button>
+              <button class="quick-action" onclick="showPage('disposisi')"><div class="quick-ico">📥</div><div class="quick-title">Disposisi</div><div class="quick-desc">Catat arahan</div></button>
+            </div></div>
+          </div>
+          <div>
+            <div class="panel"><div class="panel-head"><div><div class="panel-title">Agenda Terdekat</div><div class="panel-sub">Jadwal kegiatan berikutnya</div></div><button class="text-link" onclick="showPage('agenda')">Kelola →</button></div><div class="agenda-list" id="upcomingAgenda"><div class="empty-state"><span>🗓️</span>Belum ada agenda terjadwal.</div></div></div>
+            <div class="panel"><div class="panel-head"><div><div class="panel-title">Progres Pekerjaan</div><div class="panel-sub">Status tugas yang sedang berjalan</div></div></div><div class="progress-wrap"><div class="progress-info"><span>Tugas selesai</span><strong id="progressText">0%</strong></div><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div><div style="display:flex;justify-content:space-between;margin-top:17px;font-size:10px;color:#8b98aa"><span id="completedText">0 selesai</span><span id="remainingText">0 belum selesai</span></div><button class="secondary-btn" style="width:100%;margin-top:18px" onclick="showPage('tugas')">Lihat daftar tugas</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-catatan">
+        <div class="page-heading"><div class="eyebrow">WORK JOURNAL</div><h1>Catatan Harian</h1><p>Dokumentasikan aktivitas dan hasil pekerjaan setiap hari.</p></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Aktivitas</div><div class="panel-sub">Isi informasi kegiatan dengan ringkas dan jelas</div></div></div>
+          <form id="activityForm"><input type="hidden" id="activityEditId"><div class="form-grid">
+            <div class="field"><label for="activityDate">Tanggal</label><input type="date" id="activityDate" required></div>
+            <div class="field"><label for="activityTime">Waktu</label><input type="time" id="activityTime"></div>
+            <div class="field full"><label for="activityTitle">Nama Aktivitas / Kegiatan</label><input id="activityTitle" placeholder="Contoh: Mengikuti rapat koordinasi..." required></div>
+            <div class="field"><label for="activityLocation">Lokasi Kegiatan</label><input id="activityLocation" placeholder="Contoh: Ruang Rapat Komisi"></div>
+            <div class="field"><label for="activityUnit">Bagian / Bidang</label><input id="activityUnit" placeholder="Bagian atau unit kerja"></div>
+            <div class="field full"><label for="activityDesc">Uraian Pekerjaan</label><textarea id="activityDesc" placeholder="Jelaskan pekerjaan atau kegiatan yang dilaksanakan..."></textarea></div>
+            <div class="field full"><label for="activityResult">Hasil / Output Pekerjaan</label><textarea id="activityResult" placeholder="Tuliskan hasil, keputusan, atau tindak lanjut..."></textarea></div>
+            <div class="field"><label for="activityStatus">Status</label><select id="activityStatus"><option>Selesai</option><option>Dalam Proses</option><option>Perlu Tindak Lanjut</option></select></div>
+            <div class="field"><label for="activityPeople">Pihak yang Terlibat</label><input id="activityPeople" placeholder="Nama atau pihak terkait (opsional)"></div>
+            <div class="field full"><label for="activityNote">Catatan Tambahan</label><textarea id="activityNote" placeholder="Catatan lain (opsional)" style="min-height:70px"></textarea></div>
+          </div><div class="form-actions"><button class="primary-btn" id="activitySubmitBtn" type="submit">Simpan Aktivitas</button><button class="secondary-btn" type="button" onclick="resetActivityForm()">Bersihkan Form</button><button class="secondary-btn" id="activityCancelBtn" type="button" onclick="resetActivityForm()" style="display:none">Batalkan Edit</button></div></form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Riwayat Catatan</div><div class="panel-sub">Cari, tinjau, dan perbarui aktivitas yang sudah disimpan</div></div><button class="secondary-btn" onclick="resetActivityForm()">＋ Catatan Baru</button></div><div class="filter-row"><input type="search" id="activitySearch" placeholder="Cari aktivitas, uraian, lokasi..." aria-label="Cari catatan"><input type="date" id="activityFilterDate" aria-label="Filter tanggal"><select id="activityFilterStatus" aria-label="Filter status"><option value="">Semua Status</option><option>Selesai</option><option>Dalam Proses</option><option>Perlu Tindak Lanjut</option></select></div><div id="activityTable"></div></div>
+      </section>
+
+      <section class="page" id="page-agenda">
+        <div class="page-heading"><div class="eyebrow">SCHEDULE PLANNER</div><h1>Agenda Kerja</h1><p>Atur jadwal rapat, kegiatan kantor, dan agenda penting lainnya.</p></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Agenda</div><div class="panel-sub">Catat jadwal kegiatan mendatang</div></div></div>
+          <form id="agendaForm"><div class="form-grid">
+            <div class="field full"><label for="agendaTitle">Nama Agenda</label><input id="agendaTitle" required placeholder="Contoh: Rapat koordinasi internal"></div>
+            <div class="field"><label for="agendaDate">Tanggal</label><input type="date" id="agendaDate" required></div>
+            <div class="field"><label for="agendaTime">Waktu</label><input type="time" id="agendaTime"></div>
+            <div class="field"><label for="agendaLocation">Lokasi</label><input id="agendaLocation" placeholder="Lokasi kegiatan"></div>
+            <div class="field"><label for="agendaType">Jenis Kegiatan</label><select id="agendaType"><option>Rapat</option><option>Kegiatan Kantor</option><option>Kunjungan Kerja</option><option>Koordinasi</option><option>Lainnya</option></select></div>
+            <div class="field full"><label for="agendaNote">Keterangan</label><textarea id="agendaNote" placeholder="Informasi tambahan (opsional)" style="min-height:70px"></textarea></div>
+          </div><div class="form-actions"><button class="primary-btn" type="submit">Simpan Agenda</button></div></form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Agenda</div><div class="panel-sub">Jadwal yang sudah dicatat</div></div></div><div id="agendaTable"></div></div>
+      </section>
+
+      <section class="page" id="page-disposisi">
+        <div class="page-heading"><div class="eyebrow">INSTRUCTION TRACKER</div><h1>Disposisi</h1><p>Catat arahan, instruksi, dan tindak lanjut pekerjaan.</p></div>
+        <div class="notice">Catat hanya informasi kedinasan yang memang boleh disimpan pada perangkat pribadi. Hindari memasukkan isi surat atau data yang bersifat rahasia/terbatas tanpa izin.</div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Catatan Disposisi</div><div class="panel-sub">Dokumentasikan instruksi dan batas waktu tindak lanjut</div></div></div>
+          <form id="disposisiForm"><div class="form-grid">
+            <div class="field"><label for="disDate">Tanggal Diterima</label><input type="date" id="disDate" required></div>
+            <div class="field"><label for="disDue">Batas Waktu</label><input type="date" id="disDue"></div>
+            <div class="field"><label for="disFrom">Asal Disposisi</label><input id="disFrom" placeholder="Pemberi arahan / unit asal"></div>
+            <div class="field"><label for="disNumber">Nomor Surat / Referensi</label><input id="disNumber" placeholder="Opsional"></div>
+            <div class="field full"><label for="disSubject">Perihal</label><input id="disSubject" required placeholder="Ringkasan perihal"></div>
+            <div class="field full"><label for="disInstruction">Instruksi / Tindak Lanjut</label><textarea id="disInstruction" placeholder="Uraian arahan yang perlu ditindaklanjuti..."></textarea></div>
+            <div class="field"><label for="disStatus">Status</label><select id="disStatus"><option>Belum Ditindaklanjuti</option><option>Dalam Proses</option><option>Selesai</option></select></div>
+          </div><div class="form-actions"><button class="primary-btn" type="submit">Simpan Disposisi</button></div></form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Disposisi</div><div class="panel-sub">Pantau tindak lanjut arahan</div></div></div><div id="disposisiTable"></div></div>
+      </section>
+
+      <section class="page" id="page-tugas">
+        <div class="page-heading"><div class="eyebrow">TASK MANAGEMENT</div><h1>Tugas Saya</h1><p>Pantau pekerjaan, prioritas, dan status penyelesaiannya.</p></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Tugas</div><div class="panel-sub">Buat daftar pekerjaan yang perlu diselesaikan</div></div></div>
+          <form id="taskForm"><div class="form-grid">
+            <div class="field full"><label for="taskTitle">Nama Tugas</label><input id="taskTitle" required placeholder="Tuliskan pekerjaan yang harus dilakukan"></div>
+            <div class="field"><label for="taskDue">Tenggat Waktu</label><input type="date" id="taskDue"></div>
+            <div class="field"><label for="taskPriority">Prioritas</label><select id="taskPriority"><option>Normal</option><option>Tinggi</option><option>Mendesak</option></select></div>
+            <div class="field"><label for="taskStatus">Status</label><select id="taskStatus"><option>Belum Dimulai</option><option>Dalam Proses</option><option>Selesai</option></select></div>
+            <div class="field"><label for="taskNote">Keterangan</label><input id="taskNote" placeholder="Catatan tambahan (opsional)"></div>
+          </div><div class="form-actions"><button class="primary-btn" type="submit">Tambah Tugas</button></div></form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Pekerjaan</div><div class="panel-sub">Semua tugas yang sedang atau sudah dikerjakan</div></div></div><div id="taskTable"></div></div>
+      </section>
+
+      <section class="page" id="page-laporan">
+        <div class="page-heading"><div class="eyebrow">REPORT CENTER</div><h1>Laporan</h1><p>Siapkan rekap aktivitas untuk kebutuhan evaluasi dan dokumentasi pribadi.</p></div>
+        <div class="notice">Fitur laporan pada tahap ini merupakan kerangka awal. Ekspor PDF dengan format resmi dan kop instansi akan disempurnakan pada tahap pengembangan berikutnya.</div>
+        <div class="report-cards">
+          <div class="report-card"><h3>📄 Laporan Harian</h3><p>Rekap aktivitas berdasarkan tanggal yang dipilih.</p><button class="secondary-btn" onclick="exportReport('daily')">Unduh Rekap Harian</button></div>
+          <div class="report-card"><h3>📚 Laporan Bulanan</h3><p>Ringkasan seluruh aktivitas dalam satu bulan.</p><button class="secondary-btn" onclick="exportReport('monthly')">Unduh Rekap Bulanan</button></div>
+          <div class="report-card"><h3>📋 Semua Data</h3><p>Ekspor data catatan, agenda, disposisi, dan tugas.</p><button class="secondary-btn" onclick="exportBackup()">Backup Data JSON</button></div>
+        </div>
+        <div class="panel" style="margin-top:18px"><div class="panel-title">Ringkasan Data</div><div class="stats" style="margin:16px 0 0"><div><div class="stat-label">Catatan</div><div class="stat-value" id="reportActivities">0</div></div><div><div class="stat-label">Agenda</div><div class="stat-value" id="reportAgenda">0</div></div><div><div class="stat-label">Disposisi</div><div class="stat-value" id="reportDisposisi">0</div></div><div><div class="stat-label">Tugas</div><div class="stat-value" id="reportTasks">0</div></div></div></div>
+      </section>
+
+      <section class="page" id="page-arsip">
+        <div class="page-heading"><div class="eyebrow">ACTIVITY ARCHIVE</div><h1>Arsip Aktivitas</h1><p>Telusuri catatan pekerjaan yang sudah disimpan.</p></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Seluruh Aktivitas</div><div class="panel-sub">Riwayat catatan dari perangkat ini</div></div></div><div class="filter-row"><input type="search" id="archiveSearch" placeholder="Cari nama aktivitas..."><input type="date" id="archiveDate"></div><div id="archiveTable"></div></div>
+      </section>
+
+      <section class="page" id="page-pengaturan">
+        <div class="page-heading"><div class="eyebrow">PREFERENCES</div><h1>Pengaturan</h1><p>Kelola profil tampilan dan keamanan data aplikasi.</p></div>
+        <div class="panel"><div class="panel-title">Identitas Pengguna</div><div class="form-grid" style="margin-top:17px"><div class="field"><label>Nama Tampilan</label><input id="profileInput" value="Pengguna Personal"></div><div class="field"><label>Unit Kerja</label><input id="unitInput" value="Staf Sekretariat DPRD"></div></div><div class="form-actions"><button class="primary-btn" onclick="saveProfile()">Simpan Profil</button></div></div>
+        <div class="panel"><div class="panel-title">Penyimpanan & Data</div><p style="font-size:11px;color:#8793a5;line-height:1.6">Versi tahap 1 menyimpan data pada browser/perangkat ini menggunakan localStorage. Sinkronisasi cloud, mode offline PWA, dan konflik sinkronisasi akan dibangun pada tahap berikutnya.</p><div class="form-actions"><button class="secondary-btn" onclick="exportBackup()">Ekspor Backup JSON</button><label class="secondary-btn" style="display:inline-flex;align-items:center;cursor:pointer">Impor Backup JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="secondary-btn" style="color:#b34b4b" onclick="clearAllData()">Hapus Semua Data</button></div></div>
+        <div class="panel"><div class="panel-title">Tentang WORKLOG PRO</div><p style="font-size:11px;color:#8793a5;line-height:1.7;margin-bottom:0">WORKLOG PRO · Versi 0.1.0 — Tahap 1 UI/UX<br>Dirancang sebagai ruang kerja pribadi untuk membantu pencatatan aktivitas, agenda, disposisi, dan tugas.</p></div>
+      </section>
+    </div>
+  </main>
+  <nav class="mobile-nav">
+    <button class="active" data-page="dashboard"><span>▦</span>Beranda</button>
+    <button data-page="catatan"><span>✎</span>Catatan</button>
+    <button data-page="agenda"><span>▣</span>Agenda</button>
+    <button data-page="tugas"><span>☑</span>Tugas</button>
+    <button data-page="laporan"><span>▤</span>Laporan</button>
+  </nav>
+</div>
+<script>
+  const KEY='worklog_pro_stage1';
+  const blank={activities:[],agendas:[],disposisi:[],tasks:[],profile:{name:'Pengguna Personal',unit:'Staf Sekretariat DPRD'}};
+  let db=loadDB();
+  function loadDB(){try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(blank)}}
+  function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+  function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  const today=()=>new Date().toISOString().slice(0,10);
+  const fmt=(d)=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
+  const statusClass=s=>/selesai/i.test(s)?'done':/proses/i.test(s)?'progress':'pending';
+  function showPage(name){
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+    document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+    const labels={dashboard:'Dashboard',catatan:'Catatan Harian',agenda:'Agenda Kerja',disposisi:'Disposisi',tugas:'Tugas Saya',laporan:'Laporan',arsip:'Arsip Aktivitas',pengaturan:'Pengaturan'};
+    document.getElementById('crumbTitle').textContent=labels[name]||name;
+    document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});
+    if(name==='arsip')renderArchive();
+  }
+  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+  document.getElementById('menuToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+  document.addEventListener('click',e=>{const sb=document.getElementById('sidebar');if(sb.classList.contains('open')&&!sb.contains(e.target)&&!e.target.closest('#menuToggle'))sb.classList.remove('open')});
+  function table(headers,rows){if(!rows.length)return '<div class="empty-state"><span>📂</span>Belum ada data untuk ditampilkan.</div>';return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+  function renderAll(){
+    const a=db.activities||[],g=db.agendas||[],d=db.disposisi||[],t=db.tasks||[];
+    const todayItems=a.filter(x=>x.date===today());
+    document.getElementById('statActivities').textContent=todayItems.length;
+    document.getElementById('statAgenda').textContent=g.filter(x=>x.date>=today()).length;
+    document.getElementById('statTasks').textContent=t.filter(x=>!/^selesai$/i.test(x.status)).length;
+    document.getElementById('statDisposisi').textContent=d.filter(x=>!/^selesai$/i.test(x.status)).length;
+    const recent=[...a].sort((x,y)=>(y.created||'').localeCompare(x.created||'')).slice(0,5);
+    document.getElementById('recentActivities').innerHTML=recent.length?recent.map(x=>`<div class="activity"><div class="activity-icon">📝</div><div><div class="activity-title">${esc(x.title)}</div><div class="activity-desc">${esc(x.desc||'Tidak ada uraian')} · ${fmt(x.date)}</div><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></div><div class="activity-time">${esc(x.time||'')}</div></div>`).join(''):'<div class="empty-state"><span>🗒️</span>Belum ada aktivitas. Mulai catat pekerjaan hari ini.</div>';
+    const upcoming=[...g].filter(x=>x.date>=today()).sort((x,y)=>x.date.localeCompare(y.date)).slice(0,4);
+    document.getElementById('upcomingAgenda').innerHTML=upcoming.length?upcoming.map(x=>{let dt=new Date(x.date+'T00:00:00');return `<div class="agenda-item"><div class="agenda-date"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('id-ID',{month:'short'})}</span></div><div><div class="agenda-title">${esc(x.title)}</div><div class="agenda-meta">${esc(x.time||'Waktu belum diatur')} · ${esc(x.location||x.type)}</div></div></div>`}).join(''):'<div class="empty-state"><span>🗓️</span>Belum ada agenda terjadwal.</div>';
+    const done=t.filter(x=>/^selesai$/i.test(x.status)).length, pct=t.length?Math.round(done/t.length*100):0;
+    document.getElementById('progressText').textContent=pct+'%';document.getElementById('progressFill').style.width=pct+'%';document.getElementById('completedText').textContent=done+' selesai';document.getElementById('remainingText').textContent=(t.length-done)+' belum selesai';
+    renderActivityTable();
+    document.getElementById('agendaTable').innerHTML=table(['Tanggal','Agenda','Waktu','Lokasi','Aksi'],[...g].sort((x,y)=>x.date.localeCompare(y.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.type)}</small></td><td>${esc(x.time||'—')}</td><td>${esc(x.location||'—')}</td><td><button class="text-link" onclick="deleteItem('agendas','${x.id}')">Hapus</button></td></tr>`));
+    document.getElementById('disposisiTable').innerHTML=table(['Tanggal','Perihal','Asal','Batas Waktu','Status','Aksi'],[...d].sort((x,y)=>y.date.localeCompare(x.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.subject)}</strong><br><small>${esc(x.instruction||'')}</small></td><td>${esc(x.from||'—')}</td><td>${fmt(x.due)}</td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><button class="text-link" onclick="deleteItem('disposisi','${x.id}')">Hapus</button></td></tr>`));
+    document.getElementById('taskTable').innerHTML=table(['Tugas','Tenggat','Prioritas','Status','Aksi'],[...t].sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')).map(x=>`<tr><td><strong>${esc(x.title)}</strong><br><small>${esc(x.note||'')}</small></td><td>${fmt(x.due)}</td><td>${esc(x.priority)}</td><td><select aria-label="Status tugas" onchange="updateTask('${x.id}',this.value)" style="border:1px solid #e3e8ef;border-radius:7px;padding:5px;font-size:10px"><option ${x.status==='Belum Dimulai'?'selected':''}>Belum Dimulai</option><option ${x.status==='Dalam Proses'?'selected':''}>Dalam Proses</option><option ${x.status==='Selesai'?'selected':''}>Selesai</option></select></td><td><button class="text-link" onclick="deleteItem('tasks','${x.id}')">Hapus</button></td></tr>`));
+    ['Activities','Agenda','Disposisi','Tasks'].forEach((n,i)=>document.getElementById('report'+n).textContent=[a,g,d,t][i].length);
+    document.getElementById('profileInput').value=db.profile?.name||'Pengguna Personal';document.getElementById('unitInput').value=db.profile?.unit||'Staf Sekretariat DPRD';
+    renderArchive();
+  }
+  function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  document.getElementById('activityDate').value=today();document.getElementById('agendaDate').value=today();document.getElementById('disDate').value=today();
+  document.getElementById('activityForm').addEventListener('submit',e=>{e.preventDefault();const editId=activityEditId.value;const payload={date:activityDate.value,time:activityTime.value,title:activityTitle.value.trim(),location:activityLocation.value.trim(),unit:activityUnit.value.trim(),desc:activityDesc.value.trim(),result:activityResult.value.trim(),status:activityStatus.value,people:activityPeople.value.trim(),note:activityNote.value.trim()};if(editId){const index=db.activities.findIndex(x=>x.id===editId);if(index>-1)db.activities[index]={...db.activities[index],...payload,updated:new Date().toISOString()};}else{db.activities.push({id:id(),...payload,created:new Date().toISOString()});}saveDB();resetActivityForm();alert(editId?'Catatan berhasil diperbarui.':'Aktivitas berhasil disimpan.');showPage('catatan')});
+  document.getElementById('agendaForm').addEventListener('submit',e=>{e.preventDefault();db.agendas.push({id:id(),title:agendaTitle.value.trim(),date:agendaDate.value,time:agendaTime.value,location:agendaLocation.value,type:agendaType.value,note:agendaNote.value});saveDB();e.target.reset();agendaDate.value=today();alert('Agenda berhasil disimpan.')});
+  document.getElementById('disposisiForm').addEventListener('submit',e=>{e.preventDefault();db.disposisi.push({id:id(),date:disDate.value,due:disDue.value,from:disFrom.value,number:disNumber.value,subject:disSubject.value.trim(),instruction:disInstruction.value,status:disStatus.value});saveDB();e.target.reset();disDate.value=today();alert('Catatan disposisi berhasil disimpan.')});
+  document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();db.tasks.push({id:id(),title:taskTitle.value.trim(),due:taskDue.value,priority:taskPriority.value,status:taskStatus.value,note:taskNote.value});saveDB();e.target.reset();alert('Tugas berhasil ditambahkan.')});
+  function renderActivityTable(){const q=(document.getElementById('activitySearch')?.value||'').trim().toLowerCase(),date=document.getElementById('activityFilterDate')?.value||'',status=document.getElementById('activityFilterStatus')?.value||'';const rows=[...(db.activities||[])].filter(x=>(!q||[x.title,x.desc,x.result,x.location,x.unit,x.people].some(v=>String(v||'').toLowerCase().includes(q)))&&(!date||x.date===date)&&(!status||x.status===status)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.time||'').localeCompare(x.time||'')).map(x=>`<tr><td>${fmt(x.date)}<br><small>${esc(x.time||'')}</small></td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.unit||'Tanpa unit')} · ${esc(x.location||'Lokasi belum diisi')}</small></td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><div class="row-actions"><button onclick="viewActivity('${x.id}')">Detail</button><button onclick="editActivity('${x.id}')">Edit</button><button class="delete" onclick="deleteItem('activities','${x.id}')">Hapus</button></div></td></tr>`);document.getElementById('activityTable').innerHTML=table(['Tanggal / Waktu','Aktivitas','Status','Aksi'],rows);}
+  function resetActivityForm(){const form=document.getElementById('activityForm');form.reset();activityEditId.value='';activityDate.value=today();document.getElementById('activitySubmitBtn').textContent='Simpan Aktivitas';document.getElementById('activityCancelBtn').style.display='none';document.querySelector('#page-catatan .panel .panel-title').textContent='Tambah Aktivitas';}
+  function editActivity(itemId){const x=db.activities.find(v=>v.id===itemId);if(!x)return;showPage('catatan');activityEditId.value=x.id;activityDate.value=x.date||today();activityTime.value=x.time||'';activityTitle.value=x.title||'';activityLocation.value=x.location||'';activityUnit.value=x.unit||'';activityDesc.value=x.desc||'';activityResult.value=x.result||'';activityStatus.value=x.status||'Selesai';activityPeople.value=x.people||'';activityNote.value=x.note||'';document.getElementById('activitySubmitBtn').textContent='Perbarui Aktivitas';document.getElementById('activityCancelBtn').style.display='inline-block';document.querySelector('#page-catatan .panel .panel-title').textContent='Edit Aktivitas';document.getElementById('activityForm').scrollIntoView({behavior:'smooth',block:'start'});}
+  function viewActivity(itemId){const x=db.activities.find(v=>v.id===itemId);if(!x)return;const pairs=[['Tanggal',fmt(x.date)],['Waktu',x.time||'—'],['Nama Aktivitas',x.title],['Lokasi',x.location||'—'],['Bagian / Bidang',x.unit||'—'],['Status',x.status||'—'],['Uraian Pekerjaan',x.desc||'—'],['Hasil / Output',x.result||'—'],['Pihak Terlibat',x.people||'—'],['Catatan Tambahan',x.note||'—']];const w=window.open('','_blank','width=760,height=800');if(!w){alert('Izinkan pop-up browser untuk membuka detail catatan.');return;}w.document.write(`<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Detail Aktivitas — WORKLOG PRO</title><style>body{font:14px Arial,sans-serif;color:#24334b;padding:30px;max-width:760px;margin:auto}h1{font-size:22px;color:#101c35}small{color:#98753b;letter-spacing:2px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.cell{border:1px solid #e5e9ef;padding:13px;border-radius:9px}.wide{grid-column:1/-1}.label{font-size:10px;text-transform:uppercase;color:#8793a5;margin-bottom:7px}.value{white-space:pre-wrap;line-height:1.6}@media print{button{display:none}}</style><small>WORKLOG PRO · CATATAN KERJA</small><h1>${esc(x.title)}</h1><p>${fmt(x.date)} · ${esc(x.time||'Waktu tidak dicatat')}</p><section>${pairs.map((p,i)=>`<div class="cell ${i>=6?'wide':''}"><div class="label">${p[0]}</div><div class="value">${esc(p[1])}</div></div>`).join('')}</section><p style="margin-top:25px"><button onclick="window.print()">Cetak Detail</button></p></html>`);w.document.close();}
+  document.getElementById('activitySearch').addEventListener('input',renderActivityTable);document.getElementById('activityFilterDate').addEventListener('change',renderActivityTable);document.getElementById('activityFilterStatus').addEventListener('change',renderActivityTable);
+  function deleteItem(group,itemId){if(confirm('Hapus data ini?')){db[group]=db[group].filter(x=>x.id!==itemId);saveDB()}}
+  function updateTask(itemId,status){const x=db.tasks.find(x=>x.id===itemId);if(x){x.status=status;saveDB()}}
+  function renderArchive(){const q=(document.getElementById('archiveSearch')?.value||'').toLowerCase(),date=document.getElementById('archiveDate')?.value||'';const rows=(db.activities||[]).filter(x=>(!q||x.title.toLowerCase().includes(q)||String(x.desc).toLowerCase().includes(q))&&(!date||x.date===date)).sort((x,y)=>y.date.localeCompare(x.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.desc||'')}</small></td><td>${esc(x.location||'—')}</td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><div class="row-actions"><button onclick="viewActivity('${x.id}')">Detail</button><button onclick="editActivity('${x.id}')">Edit</button><button class="delete" onclick="deleteItem('activities','${x.id}')">Hapus</button></div></td></tr>`);const el=document.getElementById('archiveTable');if(el)el.innerHTML=table(['Tanggal','Aktivitas','Lokasi','Status','Aksi'],rows)}
+  document.getElementById('archiveSearch').addEventListener('input',renderArchive);document.getElementById('archiveDate').addEventListener('change',renderArchive);
+  function exportBackup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});downloadBlob(blob,'worklog-pro-backup-'+today()+'.json')}
+  function exportReport(kind){const date=today(),month=date.slice(0,7),items=db.activities.filter(x=>kind==='daily'?x.date===date:x.date.startsWith(month));let lines=['WORKLOG PRO — REKAP AKTIVITAS',kind==='daily'?'Tanggal: '+fmt(date):'Bulan: '+month,'',...items.map((x,i)=>`${i+1}. ${x.title}\n   Tanggal: ${fmt(x.date)} | Waktu: ${x.time||'-'}\n   Uraian: ${x.desc||'-'}\n   Hasil: ${x.result||'-'}\n   Status: ${x.status}\n`)];downloadBlob(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),`worklog-${kind}-${date}.txt`)}
+  function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+  document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data||!Array.isArray(data.activities)||!Array.isArray(data.agendas))throw Error();if(confirm('Impor backup akan mengganti data yang ada pada perangkat ini. Lanjutkan?')){db={...blank,...data};saveDB();alert('Backup berhasil dipulihkan.')}}catch(err){alert('File backup tidak valid atau format tidak didukung.')}e.target.value=''});
+  function clearAllData(){if(confirm('Yakin ingin menghapus seluruh catatan, agenda, disposisi, dan tugas dari perangkat ini? Tindakan ini tidak dapat dibatalkan.')){db=structuredClone(blank);saveDB()}}
+  function saveProfile(){db.profile={name:profileInput.value.trim()||'Pengguna Personal',unit:unitInput.value.trim()||'Staf Sekretariat DPRD'};saveDB();document.querySelector('.profile-name').textContent=db.profile.name;document.querySelector('.profile-role').textContent=db.profile.unit;alert('Profil berhasil disimpan.')}
+  const now=new Date(),hour=now.getHours();document.getElementById('greeting').textContent=hour<11?'Selamat pagi!':hour<15?'Selamat siang!':hour<18?'Selamat sore!':'Selamat malam!';
+  document.getElementById('topDate').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.querySelector('.profile-name').textContent=db.profile?.name||'Pengguna Personal';document.querySelector('.profile-role').textContent=db.profile?.unit||'Staf Sekretariat DPRD';
+  renderAll();
+</script>
+</body>
+</html>
