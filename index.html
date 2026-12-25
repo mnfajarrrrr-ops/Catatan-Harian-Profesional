@@ -71,6 +71,32 @@
       .sidebar{transform:translateX(-100%);width:275px}.sidebar.open{transform:translateX(0);box-shadow:20px 0 60px #07132655}.main{margin-left:0}.topbar{height:64px;padding:0 17px}.menu-toggle{display:block}.date-chip{display:none}.content{padding:23px 16px 95px}.welcome{align-items:flex-start}.welcome h1{font-size:23px}.welcome p{max-width:245px;line-height:1.5}.welcome .primary-btn{font-size:0;padding:12px}.welcome .primary-btn span{font-size:17px}.stats{gap:10px}.stat-card{padding:15px}.stat-value{font-size:24px}.stat-label{font-size:10px}.panel{padding:17px}.quick-grid{grid-template-columns:repeat(3,1fr)}.quick-action{padding:12px 9px}.quick-title{font-size:10px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.report-cards{grid-template-columns:1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:15;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 25px #15233a0a}.mobile-nav button{border:0;background:none;color:#8793a5;font-size:9px;display:grid;gap:4px;justify-items:center;min-width:52px}.mobile-nav button span{font-size:17px}.mobile-nav button.active{color:#a27a34;font-weight:800}.status{font-size:0;padding:8px}.status .dot{width:8px;height:8px}.activity{grid-template-columns:35px 1fr}.activity-time{display:none}
     }
     @media(max-width:390px){.detail-grid{grid-template-columns:1fr}.detail-cell.full{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.stat-card{padding:12px}.stat-value{font-size:22px}.quick-grid{gap:6px}.quick-action{padding:10px 7px}}
+  
+
+    /* Stage 3 — Agenda & Calendar */
+    .calendar-toolbar{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 18px}
+    .calendar-toolbar strong{min-width:170px;text-align:center;color:var(--navy);font-size:15px}
+    .calendar-toolbar .secondary-btn{min-width:38px;padding:8px 12px}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .calendar-weekday{text-align:center;font-size:10px;font-weight:800;color:var(--muted);padding:8px 2px;text-transform:uppercase}
+    .calendar-day{min-height:76px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px;text-align:left;color:var(--ink);position:relative}
+    .calendar-day:hover{border-color:var(--gold);background:#fffcf5}
+    .calendar-day.muted{opacity:.38}.calendar-day.today{border:2px solid var(--gold)}
+    .calendar-day.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .calendar-day .day-number{font-weight:800;font-size:12px}
+    .calendar-day .day-dots{display:flex;gap:3px;margin-top:9px;flex-wrap:wrap}
+    .calendar-day .day-dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+    .calendar-day.selected .day-dot{background:#fff}
+    .calendar-selected{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+    .calendar-selected>strong{font-size:12px;color:var(--navy)}
+    .selected-agenda-list{display:grid;gap:8px;margin-top:10px}
+    .selected-agenda{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f7f8fb;border-radius:10px;font-size:11px}
+    .selected-agenda small{display:block;color:var(--muted);margin-top:4px}
+    .agenda-status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800;background:#edf1f7;color:#52627a;white-space:nowrap}
+    .agenda-status.selesai{background:#e7f5ef;color:#23866a}.agenda-status.berlangsung{background:#eaf1fb;color:#4776bd}.agenda-status.dibatalkan{background:#fbecec;color:#bd5a5a}
+    .agenda-actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media(max-width:600px){.calendar-grid{gap:3px}.calendar-day{min-height:55px;padding:5px;border-radius:8px}.calendar-day .day-dots{margin-top:6px}.calendar-weekday{font-size:8px;padding:5px 0}.calendar-toolbar{gap:7px}.calendar-toolbar strong{min-width:130px;font-size:13px}.selected-agenda{align-items:flex-start;flex-direction:column}}
+
   </style>
 </head>
 <body>
@@ -146,17 +172,36 @@
 
       <section class="page" id="page-agenda">
         <div class="page-heading"><div class="eyebrow">SCHEDULE PLANNER</div><h1>Agenda Kerja</h1><p>Atur jadwal rapat, kegiatan kantor, dan agenda penting lainnya.</p></div>
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Agenda</div><div class="panel-sub">Catat jadwal kegiatan mendatang</div></div></div>
-          <form id="agendaForm"><div class="form-grid">
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Kalender Kerja</div><div class="panel-sub">Pilih tanggal untuk melihat agenda yang tercatat</div></div></div>
+          <div class="calendar-toolbar">
+            <button type="button" class="secondary-btn" onclick="changeCalendarMonth(-1)" aria-label="Bulan sebelumnya">‹</button>
+            <strong id="calendarMonthLabel"></strong>
+            <button type="button" class="secondary-btn" onclick="changeCalendarMonth(1)" aria-label="Bulan berikutnya">›</button>
+            <button type="button" class="text-link" onclick="goCalendarToday()">Hari Ini</button>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-selected"><strong id="selectedDateLabel">Agenda tanggal ini</strong><div id="selectedDateAgenda"></div></div>
+        </div>
+        <div class="panel" id="agendaEditor">
+          <div class="panel-head"><div><div class="panel-title" id="agendaFormHeading">Tambah Agenda</div><div class="panel-sub">Catat jadwal kegiatan dan pihak yang terlibat</div></div></div>
+          <form id="agendaForm"><input type="hidden" id="agendaEditId"><div class="form-grid">
             <div class="field full"><label for="agendaTitle">Nama Agenda</label><input id="agendaTitle" required placeholder="Contoh: Rapat koordinasi internal"></div>
             <div class="field"><label for="agendaDate">Tanggal</label><input type="date" id="agendaDate" required></div>
-            <div class="field"><label for="agendaTime">Waktu</label><input type="time" id="agendaTime"></div>
+            <div class="field"><label for="agendaTime">Waktu Mulai</label><input type="time" id="agendaTime"></div>
+            <div class="field"><label for="agendaEndTime">Waktu Selesai</label><input type="time" id="agendaEndTime"></div>
             <div class="field"><label for="agendaLocation">Lokasi</label><input id="agendaLocation" placeholder="Lokasi kegiatan"></div>
             <div class="field"><label for="agendaType">Jenis Kegiatan</label><select id="agendaType"><option>Rapat</option><option>Kegiatan Kantor</option><option>Kunjungan Kerja</option><option>Koordinasi</option><option>Lainnya</option></select></div>
+            <div class="field"><label for="agendaPerson">Penanggung Jawab</label><input id="agendaPerson" placeholder="Nama penanggung jawab"></div>
+            <div class="field"><label for="agendaParticipants">Peserta</label><input id="agendaParticipants" placeholder="Nama peserta / unit"></div>
+            <div class="field"><label for="agendaStatus">Status</label><select id="agendaStatus"><option>Terjadwal</option><option>Berlangsung</option><option>Selesai</option><option>Dibatalkan</option></select></div>
             <div class="field full"><label for="agendaNote">Keterangan</label><textarea id="agendaNote" placeholder="Informasi tambahan (opsional)" style="min-height:70px"></textarea></div>
-          </div><div class="form-actions"><button class="primary-btn" type="submit">Simpan Agenda</button></div></form>
+          </div><div class="form-actions"><button class="primary-btn" type="submit" id="agendaSubmitBtn">Simpan Agenda</button><button class="secondary-btn" type="button" onclick="resetAgendaForm()" id="agendaCancelBtn" style="display:none">Batal Edit</button></div></form>
         </div>
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Agenda</div><div class="panel-sub">Jadwal yang sudah dicatat</div></div></div><div id="agendaTable"></div></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Agenda</div><div class="panel-sub">Cari dan saring seluruh jadwal kerja</div></div></div>
+          <div class="filter-row"><input type="search" id="agendaSearch" placeholder="Cari nama, lokasi, peserta..."><input type="date" id="agendaFilterDate"><select id="agendaFilterStatus"><option value="">Semua Status</option><option>Terjadwal</option><option>Berlangsung</option><option>Selesai</option><option>Dibatalkan</option></select></div>
+          <div id="agendaTable"></div>
+        </div>
       </section>
 
       <section class="page" id="page-disposisi">
@@ -229,7 +274,7 @@
   function loadDB(){try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(blank)}}
   function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
   function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  const today=()=>new Date().toISOString().slice(0,10);
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const fmt=(d)=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
   const statusClass=s=>/selesai/i.test(s)?'done':/proses/i.test(s)?'progress':'pending';
   function showPage(name){
@@ -253,12 +298,12 @@
     document.getElementById('statDisposisi').textContent=d.filter(x=>!/^selesai$/i.test(x.status)).length;
     const recent=[...a].sort((x,y)=>(y.created||'').localeCompare(x.created||'')).slice(0,5);
     document.getElementById('recentActivities').innerHTML=recent.length?recent.map(x=>`<div class="activity"><div class="activity-icon">📝</div><div><div class="activity-title">${esc(x.title)}</div><div class="activity-desc">${esc(x.desc||'Tidak ada uraian')} · ${fmt(x.date)}</div><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></div><div class="activity-time">${esc(x.time||'')}</div></div>`).join(''):'<div class="empty-state"><span>🗒️</span>Belum ada aktivitas. Mulai catat pekerjaan hari ini.</div>';
-    const upcoming=[...g].filter(x=>x.date>=today()).sort((x,y)=>x.date.localeCompare(y.date)).slice(0,4);
+    const upcoming=[...g].filter(x=>x.date>=today()&&(x.status||'Terjadwal')!=='Dibatalkan').sort((x,y)=>x.date.localeCompare(y.date)).slice(0,4);
     document.getElementById('upcomingAgenda').innerHTML=upcoming.length?upcoming.map(x=>{let dt=new Date(x.date+'T00:00:00');return `<div class="agenda-item"><div class="agenda-date"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('id-ID',{month:'short'})}</span></div><div><div class="agenda-title">${esc(x.title)}</div><div class="agenda-meta">${esc(x.time||'Waktu belum diatur')} · ${esc(x.location||x.type)}</div></div></div>`}).join(''):'<div class="empty-state"><span>🗓️</span>Belum ada agenda terjadwal.</div>';
     const done=t.filter(x=>/^selesai$/i.test(x.status)).length, pct=t.length?Math.round(done/t.length*100):0;
     document.getElementById('progressText').textContent=pct+'%';document.getElementById('progressFill').style.width=pct+'%';document.getElementById('completedText').textContent=done+' selesai';document.getElementById('remainingText').textContent=(t.length-done)+' belum selesai';
     renderActivityTable();
-    document.getElementById('agendaTable').innerHTML=table(['Tanggal','Agenda','Waktu','Lokasi','Aksi'],[...g].sort((x,y)=>x.date.localeCompare(y.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.type)}</small></td><td>${esc(x.time||'—')}</td><td>${esc(x.location||'—')}</td><td><button class="text-link" onclick="deleteItem('agendas','${x.id}')">Hapus</button></td></tr>`));
+    renderAgendaTable();renderCalendar();
     document.getElementById('disposisiTable').innerHTML=table(['Tanggal','Perihal','Asal','Batas Waktu','Status','Aksi'],[...d].sort((x,y)=>y.date.localeCompare(x.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.subject)}</strong><br><small>${esc(x.instruction||'')}</small></td><td>${esc(x.from||'—')}</td><td>${fmt(x.due)}</td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><button class="text-link" onclick="deleteItem('disposisi','${x.id}')">Hapus</button></td></tr>`));
     document.getElementById('taskTable').innerHTML=table(['Tugas','Tenggat','Prioritas','Status','Aksi'],[...t].sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')).map(x=>`<tr><td><strong>${esc(x.title)}</strong><br><small>${esc(x.note||'')}</small></td><td>${fmt(x.due)}</td><td>${esc(x.priority)}</td><td><select aria-label="Status tugas" onchange="updateTask('${x.id}',this.value)" style="border:1px solid #e3e8ef;border-radius:7px;padding:5px;font-size:10px"><option ${x.status==='Belum Dimulai'?'selected':''}>Belum Dimulai</option><option ${x.status==='Dalam Proses'?'selected':''}>Dalam Proses</option><option ${x.status==='Selesai'?'selected':''}>Selesai</option></select></td><td><button class="text-link" onclick="deleteItem('tasks','${x.id}')">Hapus</button></td></tr>`));
     ['Activities','Agenda','Disposisi','Tasks'].forEach((n,i)=>document.getElementById('report'+n).textContent=[a,g,d,t][i].length);
@@ -268,13 +313,70 @@
   function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
   document.getElementById('activityDate').value=today();document.getElementById('agendaDate').value=today();document.getElementById('disDate').value=today();
   document.getElementById('activityForm').addEventListener('submit',e=>{e.preventDefault();const editId=activityEditId.value;const payload={date:activityDate.value,time:activityTime.value,title:activityTitle.value.trim(),location:activityLocation.value.trim(),unit:activityUnit.value.trim(),desc:activityDesc.value.trim(),result:activityResult.value.trim(),status:activityStatus.value,people:activityPeople.value.trim(),note:activityNote.value.trim()};if(editId){const index=db.activities.findIndex(x=>x.id===editId);if(index>-1)db.activities[index]={...db.activities[index],...payload,updated:new Date().toISOString()};}else{db.activities.push({id:id(),...payload,created:new Date().toISOString()});}saveDB();resetActivityForm();alert(editId?'Catatan berhasil diperbarui.':'Aktivitas berhasil disimpan.');showPage('catatan')});
-  document.getElementById('agendaForm').addEventListener('submit',e=>{e.preventDefault();db.agendas.push({id:id(),title:agendaTitle.value.trim(),date:agendaDate.value,time:agendaTime.value,location:agendaLocation.value,type:agendaType.value,note:agendaNote.value});saveDB();e.target.reset();agendaDate.value=today();alert('Agenda berhasil disimpan.')});
+  document.getElementById('agendaForm').addEventListener('submit',e=>{e.preventDefault();const editId=agendaEditId.value;const payload={title:agendaTitle.value.trim(),date:agendaDate.value,time:agendaTime.value,endTime:agendaEndTime.value,location:agendaLocation.value.trim(),type:agendaType.value,person:agendaPerson.value.trim(),participants:agendaParticipants.value.trim(),status:agendaStatus.value,note:agendaNote.value.trim()};if(editId){const i=db.agendas.findIndex(x=>x.id===editId);if(i>=0)db.agendas[i]={...db.agendas[i],...payload,updated:new Date().toISOString()};}else db.agendas.push({id:id(),...payload,created:new Date().toISOString()});calendarSelectedDate=payload.date;calendarCursor=new Date(payload.date+'T12:00:00');saveDB();resetAgendaForm();alert(editId?'Agenda berhasil diperbarui.':'Agenda berhasil disimpan.')});
+
+  let calendarCursor=new Date(),calendarSelectedDate=today();
+  function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+  function changeCalendarMonth(delta){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+delta,1);renderCalendar()}
+  function goCalendarToday(){calendarCursor=new Date();calendarSelectedDate=today();renderCalendar()}
+  function selectCalendarDate(date){calendarSelectedDate=date;renderCalendar()}
+  function renderCalendar(){
+    const grid=document.getElementById('calendarGrid');if(!grid)return;
+    const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+    document.getElementById('calendarMonthLabel').textContent=new Date(y,m,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const weekdays=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+    let html=weekdays.map(x=>`<div class="calendar-weekday">${x}</div>`).join('');
+    const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+    for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=dateKey(d.getFullYear(),d.getMonth(),d.getDate());const items=(db.agendas||[]).filter(x=>x.date===key);html+=`<button type="button" class="calendar-day ${d.getMonth()!==m?'muted':''} ${key===today()?'today':''} ${key===calendarSelectedDate?'selected':''}" onclick="selectCalendarDate('${key}')"><span class="day-number">${d.getDate()}</span>${items.length?`<span class="day-dots">${items.slice(0,4).map(()=>'<i class="day-dot"></i>').join('')}</span>`:''}</button>`}
+    grid.innerHTML=html;
+    document.getElementById('selectedDateLabel').textContent='Agenda · '+fmt(calendarSelectedDate);
+    const selected=(db.agendas||[]).filter(x=>x.date===calendarSelectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    document.getElementById('selectedDateAgenda').innerHTML=selected.length?`<div class="selected-agenda-list">${selected.map(x=>`<div class="selected-agenda"><div><strong>${esc(x.time||'Waktu belum diatur')}${x.endTime?'–'+esc(x.endTime):''} · ${esc(x.title)}</strong><small>${esc(x.type||'Lainnya')} · ${esc(x.location||'Lokasi belum diisi')}</small></div><span class="agenda-status ${(x.status||'Terjadwal').toLowerCase()}">${esc(x.status||'Terjadwal')}</span></div>`).join('')}</div>`:'<div class="empty-state" style="padding:18px 5px">Belum ada agenda pada tanggal ini.</div>';
+  }
+  function renderAgendaTable(){
+    const q=(document.getElementById('agendaSearch')?.value||'').trim().toLowerCase(),date=document.getElementById('agendaFilterDate')?.value||'',status=document.getElementById('agendaFilterStatus')?.value||'';
+    const rows=[...(db.agendas||[])].filter(x=>(!q||[x.title,x.location,x.type,x.person,x.participants,x.note].some(v=>String(v||'').toLowerCase().includes(q)))&&(!date||x.date===date)&&(!status||(x.status||'Terjadwal')===status)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.type||'Lainnya')}</small></td><td>${esc(x.time||'—')}${x.endTime?' – '+esc(x.endTime):''}</td><td>${esc(x.location||'—')}</td><td><span class="agenda-status ${(x.status||'Terjadwal').toLowerCase()}">${esc(x.status||'Terjadwal')}</span></td><td><div class="agenda-actions"><button class="text-link" onclick="editAgenda('${x.id}')">Edit</button><button class="text-link" onclick="deleteItem('agendas','${x.id}')">Hapus</button></div></td></tr>`);
+    document.getElementById('agendaTable').innerHTML=table(['Tanggal','Agenda','Waktu','Lokasi','Status','Aksi'],rows);
+  }
+  function editAgenda(itemId){
+    const x=db.agendas.find(v=>v.id===itemId);if(!x)return;
+    agendaEditId.value=x.id;agendaTitle.value=x.title||'';agendaDate.value=x.date||today();agendaTime.value=x.time||'';agendaEndTime.value=x.endTime||'';agendaLocation.value=x.location||'';agendaType.value=x.type||'Lainnya';agendaPerson.value=x.person||'';agendaParticipants.value=x.participants||'';agendaStatus.value=x.status||'Terjadwal';agendaNote.value=x.note||'';
+    document.getElementById('agendaFormHeading').textContent='Edit Agenda';document.getElementById('agendaSubmitBtn').textContent='Perbarui Agenda';document.getElementById('agendaCancelBtn').style.display='inline-block';document.getElementById('agendaEditor').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function resetAgendaForm(){document.getElementById('agendaForm').reset();agendaEditId.value='';agendaDate.value=calendarSelectedDate||today();agendaStatus.value='Terjadwal';document.getElementById('agendaFormHeading').textContent='Tambah Agenda';document.getElementById('agendaSubmitBtn').textContent='Simpan Agenda';document.getElementById('agendaCancelBtn').style.display='none'}
+  ['agendaSearch','agendaFilterDate','agendaFilterStatus'].forEach(id=>document.getElementById(id).addEventListener(id==='agendaSearch'?'input':'change',renderAgendaTable));
   document.getElementById('disposisiForm').addEventListener('submit',e=>{e.preventDefault();db.disposisi.push({id:id(),date:disDate.value,due:disDue.value,from:disFrom.value,number:disNumber.value,subject:disSubject.value.trim(),instruction:disInstruction.value,status:disStatus.value});saveDB();e.target.reset();disDate.value=today();alert('Catatan disposisi berhasil disimpan.')});
   document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();db.tasks.push({id:id(),title:taskTitle.value.trim(),due:taskDue.value,priority:taskPriority.value,status:taskStatus.value,note:taskNote.value});saveDB();e.target.reset();alert('Tugas berhasil ditambahkan.')});
   function renderActivityTable(){const q=(document.getElementById('activitySearch')?.value||'').trim().toLowerCase(),date=document.getElementById('activityFilterDate')?.value||'',status=document.getElementById('activityFilterStatus')?.value||'';const rows=[...(db.activities||[])].filter(x=>(!q||[x.title,x.desc,x.result,x.location,x.unit,x.people].some(v=>String(v||'').toLowerCase().includes(q)))&&(!date||x.date===date)&&(!status||x.status===status)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.time||'').localeCompare(x.time||'')).map(x=>`<tr><td>${fmt(x.date)}<br><small>${esc(x.time||'')}</small></td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.unit||'Tanpa unit')} · ${esc(x.location||'Lokasi belum diisi')}</small></td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><div class="row-actions"><button onclick="viewActivity('${x.id}')">Detail</button><button onclick="editActivity('${x.id}')">Edit</button><button class="delete" onclick="deleteItem('activities','${x.id}')">Hapus</button></div></td></tr>`);document.getElementById('activityTable').innerHTML=table(['Tanggal / Waktu','Aktivitas','Status','Aksi'],rows);}
   function resetActivityForm(){const form=document.getElementById('activityForm');form.reset();activityEditId.value='';activityDate.value=today();document.getElementById('activitySubmitBtn').textContent='Simpan Aktivitas';document.getElementById('activityCancelBtn').style.display='none';document.querySelector('#page-catatan .panel .panel-title').textContent='Tambah Aktivitas';}
   function editActivity(itemId){const x=db.activities.find(v=>v.id===itemId);if(!x)return;showPage('catatan');activityEditId.value=x.id;activityDate.value=x.date||today();activityTime.value=x.time||'';activityTitle.value=x.title||'';activityLocation.value=x.location||'';activityUnit.value=x.unit||'';activityDesc.value=x.desc||'';activityResult.value=x.result||'';activityStatus.value=x.status||'Selesai';activityPeople.value=x.people||'';activityNote.value=x.note||'';document.getElementById('activitySubmitBtn').textContent='Perbarui Aktivitas';document.getElementById('activityCancelBtn').style.display='inline-block';document.querySelector('#page-catatan .panel .panel-title').textContent='Edit Aktivitas';document.getElementById('activityForm').scrollIntoView({behavior:'smooth',block:'start'});}
-  function viewActivity(itemId){const x=db.activities.find(v=>v.id===itemId);if(!x)return;const pairs=[['Tanggal',fmt(x.date)],['Waktu',x.time||'—'],['Nama Aktivitas',x.title],['Lokasi',x.location||'—'],['Bagian / Bidang',x.unit||'—'],['Status',x.status||'—'],['Uraian Pekerjaan',x.desc||'—'],['Hasil / Output',x.result||'—'],['Pihak Terlibat',x.people||'—'],['Catatan Tambahan',x.note||'—']];const w=window.open('','_blank','width=760,height=800');if(!w){alert('Izinkan pop-up browser untuk membuka detail catatan.');return;}w.document.write(`<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Detail Aktivitas — WORKLOG PRO</title><style>body{font:14px Arial,sans-serif;color:#24334b;padding:30px;max-width:760px;margin:auto}h1{font-size:22px;color:#101c35}small{color:#98753b;letter-spacing:2px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.cell{border:1px solid #e5e9ef;padding:13px;border-radius:9px}.wide{grid-column:1/-1}.label{font-size:10px;text-transform:uppercase;color:#8793a5;margin-bottom:7px}.value{white-space:pre-wrap;line-height:1.6}@media print{button{display:none}}</style><small>WORKLOG PRO · CATATAN KERJA</small><h1>${esc(x.title)}</h1><p>${fmt(x.date)} · ${esc(x.time||'Waktu tidak dicatat')}</p><section>${pairs.map((p,i)=>`<div class="cell ${i>=6?'wide':''}"><div class="label">${p[0]}</div><div class="value">${esc(p[1])}</div></div>`).join('')}</section><p style="margin-top:25px"><button onclick="window.print()">Cetak Detail</button></p></html>`);w.document.close();}
+  function viewActivity(itemId){const x=db.activities.find(v=>v.id===itemId);if(!x)return;const pairs=[['Tanggal',fmt(x.date)],['Waktu',x.time||'—'],['Nama Aktivitas',x.title],['Lokasi',x.location||'—'],['Bagian / Bidang',x.unit||'—'],['Status',x.status||'—'],['Uraian Pekerjaan',x.desc||'—'],['Hasil / Output',x.result||'—'],['Pihak Terlibat',x.people||'—'],['Catatan Tambahan',x.note||'—']];const w=window.open('','_blank','width=760,height=800');if(!w){alert('Izinkan pop-up browser untuk membuka detail catatan.');return;}w.document.write(`<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>Detail Aktivitas — WORKLOG PRO</title><style>body{font:14px Arial,sans-serif;color:#24334b;padding:30px;max-width:760px;margin:auto}h1{font-size:22px;color:#101c35}small{color:#98753b;letter-spacing:2px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.cell{border:1px solid #e5e9ef;padding:13px;border-radius:9px}.wide{grid-column:1/-1}.label{font-size:10px;text-transform:uppercase;color:#8793a5;margin-bottom:7px}.value{white-space:pre-wrap;line-height:1.6}@media print{button{display:none}}
+
+    /* Stage 3 — Agenda & Calendar */
+    .calendar-toolbar{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 18px}
+    .calendar-toolbar strong{min-width:170px;text-align:center;color:var(--navy);font-size:15px}
+    .calendar-toolbar .secondary-btn{min-width:38px;padding:8px 12px}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .calendar-weekday{text-align:center;font-size:10px;font-weight:800;color:var(--muted);padding:8px 2px;text-transform:uppercase}
+    .calendar-day{min-height:76px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px;text-align:left;color:var(--ink);position:relative}
+    .calendar-day:hover{border-color:var(--gold);background:#fffcf5}
+    .calendar-day.muted{opacity:.38}.calendar-day.today{border:2px solid var(--gold)}
+    .calendar-day.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .calendar-day .day-number{font-weight:800;font-size:12px}
+    .calendar-day .day-dots{display:flex;gap:3px;margin-top:9px;flex-wrap:wrap}
+    .calendar-day .day-dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+    .calendar-day.selected .day-dot{background:#fff}
+    .calendar-selected{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+    .calendar-selected>strong{font-size:12px;color:var(--navy)}
+    .selected-agenda-list{display:grid;gap:8px;margin-top:10px}
+    .selected-agenda{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f7f8fb;border-radius:10px;font-size:11px}
+    .selected-agenda small{display:block;color:var(--muted);margin-top:4px}
+    .agenda-status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800;background:#edf1f7;color:#52627a;white-space:nowrap}
+    .agenda-status.selesai{background:#e7f5ef;color:#23866a}.agenda-status.berlangsung{background:#eaf1fb;color:#4776bd}.agenda-status.dibatalkan{background:#fbecec;color:#bd5a5a}
+    .agenda-actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media(max-width:600px){.calendar-grid{gap:3px}.calendar-day{min-height:55px;padding:5px;border-radius:8px}.calendar-day .day-dots{margin-top:6px}.calendar-weekday{font-size:8px;padding:5px 0}.calendar-toolbar{gap:7px}.calendar-toolbar strong{min-width:130px;font-size:13px}.selected-agenda{align-items:flex-start;flex-direction:column}}
+
+  </style><small>WORKLOG PRO · CATATAN KERJA</small><h1>${esc(x.title)}</h1><p>${fmt(x.date)} · ${esc(x.time||'Waktu tidak dicatat')}</p><section>${pairs.map((p,i)=>`<div class="cell ${i>=6?'wide':''}"><div class="label">${p[0]}</div><div class="value">${esc(p[1])}</div></div>`).join('')}</section><p style="margin-top:25px"><button onclick="window.print()">Cetak Detail</button></p></html>`);w.document.close();}
   document.getElementById('activitySearch').addEventListener('input',renderActivityTable);document.getElementById('activityFilterDate').addEventListener('change',renderActivityTable);document.getElementById('activityFilterStatus').addEventListener('change',renderActivityTable);
   function deleteItem(group,itemId){if(confirm('Hapus data ini?')){db[group]=db[group].filter(x=>x.id!==itemId);saveDB()}}
   function updateTask(itemId,status){const x=db.tasks.find(x=>x.id===itemId);if(x){x.status=status;saveDB()}}
