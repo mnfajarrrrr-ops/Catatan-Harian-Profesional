@@ -113,6 +113,20 @@
     .dis-history{margin-top:10px;padding:10px;background:#f7f8fb;border-radius:9px;font-size:10px;line-height:1.6;color:#65738a}
     @media(max-width:760px){.dis-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dis-summary-card:last-child{grid-column:span 2}}
 
+
+    /* Stage 5 — Task management */
+    .task-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 18px}
+    .task-summary-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+    .task-summary-card span{display:block;color:var(--muted);font-size:10px;font-weight:700;line-height:1.4}
+    .task-summary-card strong{display:block;color:var(--navy);font-size:25px;margin-top:7px}
+    .task-summary-card.overdue strong{color:var(--red)}
+    .task-priority{display:inline-block;font-size:9px;font-weight:800;border-radius:20px;padding:5px 8px;background:#edf1f7;color:#52627a;white-space:nowrap}
+    .task-priority.tinggi{background:var(--orange-soft);color:var(--orange)}.task-priority.mendesak{background:#fbecec;color:var(--red)}
+    .task-overdue{display:inline-block;margin-top:5px;color:var(--red);font-size:9px;font-weight:800}
+    .task-title-cell{min-width:190px;max-width:340px;white-space:normal}.task-title-cell small{display:block;color:var(--muted);margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+    .task-actions{display:flex;gap:8px;flex-wrap:wrap}.task-actions button{border:0;background:none;color:#9b7739;font-size:10px;font-weight:750;padding:4px}.task-actions button.delete{color:#bd5a5a}
+    @media(max-width:900px){.task-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.task-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.task-summary-card:last-child{grid-column:span 2}}
   </style>
 </head>
 <body>
@@ -251,19 +265,28 @@
       </section>
 
       <section class="page" id="page-tugas">
-        <div class="page-heading"><div class="eyebrow">TASK MANAGEMENT</div><h1>Tugas Saya</h1><p>Pantau pekerjaan, prioritas, dan status penyelesaiannya.</p></div>
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Tugas</div><div class="panel-sub">Buat daftar pekerjaan yang perlu diselesaikan</div></div></div>
-          <form id="taskForm"><div class="form-grid">
-            <div class="field full"><label for="taskTitle">Nama Tugas</label><input id="taskTitle" required placeholder="Tuliskan pekerjaan yang harus dilakukan"></div>
+        <div class="page-heading"><div class="eyebrow">TASK MANAGEMENT</div><h1>Tugas Saya</h1><p>Kelola daftar pekerjaan, tenggat waktu, prioritas, dan progres penyelesaian.</p></div>
+        <div class="task-summary-grid">
+          <div class="task-summary-card"><span>Total Tugas</span><strong id="taskTotal">0</strong></div>
+          <div class="task-summary-card"><span>Belum Dimulai</span><strong id="taskNotStarted">0</strong></div>
+          <div class="task-summary-card"><span>Dalam Proses</span><strong id="taskInProgress">0</strong></div>
+          <div class="task-summary-card"><span>Selesai</span><strong id="taskCompleted">0</strong></div>
+          <div class="task-summary-card overdue"><span>Terlambat</span><strong id="taskOverdue">0</strong></div>
+        </div>
+        <div class="panel" id="taskEditor"><div class="panel-head"><div><div class="panel-title" id="taskFormHeading">Tambah Tugas</div><div class="panel-sub">Buat daftar pekerjaan yang perlu diselesaikan</div></div></div>
+          <form id="taskForm"><input type="hidden" id="taskEditId"><div class="form-grid">
+            <div class="field full"><label for="taskTitle">Nama Tugas</label><input id="taskTitle" required maxlength="180" placeholder="Tuliskan pekerjaan yang harus dilakukan"></div>
             <div class="field"><label for="taskDue">Tenggat Waktu</label><input type="date" id="taskDue"></div>
             <div class="field"><label for="taskPriority">Prioritas</label><select id="taskPriority"><option>Normal</option><option>Tinggi</option><option>Mendesak</option></select></div>
             <div class="field"><label for="taskStatus">Status</label><select id="taskStatus"><option>Belum Dimulai</option><option>Dalam Proses</option><option>Selesai</option></select></div>
-            <div class="field"><label for="taskNote">Keterangan</label><input id="taskNote" placeholder="Catatan tambahan (opsional)"></div>
-          </div><div class="form-actions"><button class="primary-btn" type="submit">Tambah Tugas</button></div></form>
+            <div class="field"><label for="taskNote">Keterangan</label><input id="taskNote" maxlength="500" placeholder="Catatan tambahan (opsional)"></div>
+          </div><div class="form-actions"><button class="primary-btn" type="submit" id="taskSubmitBtn">Tambah Tugas</button><button class="secondary-btn" type="button" id="taskCancelBtn" onclick="resetTaskForm()" style="display:none">Batalkan Edit</button></div></form>
         </div>
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Pekerjaan</div><div class="panel-sub">Semua tugas yang sedang atau sudah dikerjakan</div></div></div><div id="taskTable"></div></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Pekerjaan</div><div class="panel-sub">Cari, saring, ubah status, dan perbarui tugas yang tersimpan</div></div><button class="secondary-btn" type="button" onclick="resetTaskForm()">＋ Tugas Baru</button></div>
+          <div class="filter-row"><input type="search" id="taskSearch" placeholder="Cari nama tugas atau keterangan..." aria-label="Cari tugas"><select id="taskFilterStatus" aria-label="Filter status"><option value="">Semua Status</option><option>Belum Dimulai</option><option>Dalam Proses</option><option>Selesai</option></select><select id="taskFilterPriority" aria-label="Filter prioritas"><option value="">Semua Prioritas</option><option>Normal</option><option>Tinggi</option><option>Mendesak</option></select><select id="taskSort" aria-label="Urutkan tugas"><option value="due">Tenggat Terdekat</option><option value="priority">Prioritas Tertinggi</option><option value="newest">Terbaru Ditambahkan</option><option value="title">Nama A–Z</option></select></div>
+          <div id="taskTable"></div>
+        </div>
       </section>
-
       <section class="page" id="page-laporan">
         <div class="page-heading"><div class="eyebrow">REPORT CENTER</div><h1>Laporan</h1><p>Siapkan rekap aktivitas untuk kebutuhan evaluasi dan dokumentasi pribadi.</p></div>
         <div class="notice">Fitur laporan pada tahap ini merupakan kerangka awal. Ekspor PDF dengan format resmi dan kop instansi akan disempurnakan pada tahap pengembangan berikutnya.</div>
@@ -283,8 +306,8 @@
       <section class="page" id="page-pengaturan">
         <div class="page-heading"><div class="eyebrow">PREFERENCES</div><h1>Pengaturan</h1><p>Kelola profil tampilan dan keamanan data aplikasi.</p></div>
         <div class="panel"><div class="panel-title">Identitas Pengguna</div><div class="form-grid" style="margin-top:17px"><div class="field"><label>Nama Tampilan</label><input id="profileInput" value="Pengguna Personal"></div><div class="field"><label>Unit Kerja</label><input id="unitInput" value="Staf Sekretariat DPRD"></div></div><div class="form-actions"><button class="primary-btn" onclick="saveProfile()">Simpan Profil</button></div></div>
-        <div class="panel"><div class="panel-title">Penyimpanan & Data</div><p style="font-size:11px;color:#8793a5;line-height:1.6">Versi tahap 1 menyimpan data pada browser/perangkat ini menggunakan localStorage. Sinkronisasi cloud, mode offline PWA, dan konflik sinkronisasi akan dibangun pada tahap berikutnya.</p><div class="form-actions"><button class="secondary-btn" onclick="exportBackup()">Ekspor Backup JSON</button><label class="secondary-btn" style="display:inline-flex;align-items:center;cursor:pointer">Impor Backup JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="secondary-btn" style="color:#b34b4b" onclick="clearAllData()">Hapus Semua Data</button></div></div>
-        <div class="panel"><div class="panel-title">Tentang WORKLOG PRO</div><p style="font-size:11px;color:#8793a5;line-height:1.7;margin-bottom:0">WORKLOG PRO · Versi 0.1.0 — Tahap 1 UI/UX<br>Dirancang sebagai ruang kerja pribadi untuk membantu pencatatan aktivitas, agenda, disposisi, dan tugas.</p></div>
+        <div class="panel"><div class="panel-title">Penyimpanan & Data</div><p style="font-size:11px;color:#8793a5;line-height:1.6">Aplikasi menyimpan data pada browser/perangkat ini menggunakan localStorage. Sinkronisasi cloud, mode offline PWA, dan konflik sinkronisasi akan dibangun pada tahap berikutnya.</p><div class="form-actions"><button class="secondary-btn" onclick="exportBackup()">Ekspor Backup JSON</button><label class="secondary-btn" style="display:inline-flex;align-items:center;cursor:pointer">Impor Backup JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="secondary-btn" style="color:#b34b4b" onclick="clearAllData()">Hapus Semua Data</button></div></div>
+        <div class="panel"><div class="panel-title">Tentang WORKLOG PRO</div><p style="font-size:11px;color:#8793a5;line-height:1.7;margin-bottom:0">WORKLOG PRO · Versi 0.5.0 — Tahap 5 Manajemen Tugas<br>Dirancang sebagai ruang kerja pribadi untuk membantu pencatatan aktivitas, agenda, disposisi, dan tugas.</p></div>
       </section>
     </div>
   </main>
@@ -300,7 +323,7 @@
   const KEY='worklog_pro_stage1';
   const blank={activities:[],agendas:[],disposisi:[],tasks:[],profile:{name:'Pengguna Personal',unit:'Staf Sekretariat DPRD'}};
   let db=loadDB();
-  function loadDB(){try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(blank)}}
+  function loadDB(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))return structuredClone(blank);return {...blank,...saved,activities:Array.isArray(saved.activities)?saved.activities:[],agendas:Array.isArray(saved.agendas)?saved.agendas:[],disposisi:Array.isArray(saved.disposisi)?saved.disposisi:[],tasks:Array.isArray(saved.tasks)?saved.tasks:[],profile:{...blank.profile,...(saved.profile&&typeof saved.profile==='object'?saved.profile:{})}}}catch(e){console.error('Data WORKLOG PRO tidak dapat dibaca:',e);return structuredClone(blank)}}
   function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
   function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -334,7 +357,7 @@
     renderActivityTable();
     renderAgendaTable();renderCalendar();
     renderDisposisi();
-    document.getElementById('taskTable').innerHTML=table(['Tugas','Tenggat','Prioritas','Status','Aksi'],[...t].sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')).map(x=>`<tr><td><strong>${esc(x.title)}</strong><br><small>${esc(x.note||'')}</small></td><td>${fmt(x.due)}</td><td>${esc(x.priority)}</td><td><select aria-label="Status tugas" onchange="updateTask('${x.id}',this.value)" style="border:1px solid #e3e8ef;border-radius:7px;padding:5px;font-size:10px"><option ${x.status==='Belum Dimulai'?'selected':''}>Belum Dimulai</option><option ${x.status==='Dalam Proses'?'selected':''}>Dalam Proses</option><option ${x.status==='Selesai'?'selected':''}>Selesai</option></select></td><td><button class="text-link" onclick="deleteItem('tasks','${x.id}')">Hapus</button></td></tr>`));
+    renderTasks();
     ['Activities','Agenda','Disposisi','Tasks'].forEach((n,i)=>document.getElementById('report'+n).textContent=[a,g,d,t][i].length);
     document.getElementById('profileInput').value=db.profile?.name||'Pengguna Personal';document.getElementById('unitInput').value=db.profile?.unit||'Staf Sekretariat DPRD';
     renderArchive();
@@ -400,7 +423,25 @@
     document.getElementById('disposisiForm').reset();document.getElementById('disEditId').value='';disDate.value=today();disPriority.value='Normal';disStatus.value='Belum Ditindaklanjuti';document.getElementById('disFormHeading').textContent='Tambah Disposisi';document.getElementById('disSubmitBtn').textContent='Simpan Disposisi';document.getElementById('disCancelBtn').style.display='none';
   }
   ['disSearch','disFilterStatus','disFilterPriority'].forEach(k=>document.getElementById(k).addEventListener(k==='disSearch'?'input':'change',renderDisposisi));
-  document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();db.tasks.push({id:id(),title:taskTitle.value.trim(),due:taskDue.value,priority:taskPriority.value,status:taskStatus.value,note:taskNote.value});saveDB();e.target.reset();alert('Tugas berhasil ditambahkan.')});
+  document.getElementById('taskForm').addEventListener('submit',e=>{
+    e.preventDefault();const editId=document.getElementById('taskEditId').value;const previous=db.tasks.find(x=>x.id===editId);
+    const payload={title:taskTitle.value.trim(),due:taskDue.value,priority:taskPriority.value,status:taskStatus.value,note:taskNote.value.trim()};if(!payload.title)return;
+    if(editId&&previous)Object.assign(previous,payload,{updated:new Date().toISOString()});else db.tasks.push({id:id(),...payload,created:new Date().toISOString()});
+    saveDB();resetTaskForm();alert(editId?'Tugas berhasil diperbarui.':'Tugas berhasil ditambahkan.');
+  });
+  function isTaskOverdue(x){return !!(x.due&&x.due<today()&&x.status!=='Selesai')}
+  function renderTasks(){
+    const all=db.tasks||[],q=(document.getElementById('taskSearch')?.value||'').trim().toLowerCase(),st=document.getElementById('taskFilterStatus')?.value||'',pr=document.getElementById('taskFilterPriority')?.value||'',sort=document.getElementById('taskSort')?.value||'due';
+    const count=status=>all.filter(x=>(x.status||'Belum Dimulai')===status).length;
+    document.getElementById('taskTotal').textContent=all.length;document.getElementById('taskNotStarted').textContent=count('Belum Dimulai');document.getElementById('taskInProgress').textContent=count('Dalam Proses');document.getElementById('taskCompleted').textContent=count('Selesai');document.getElementById('taskOverdue').textContent=all.filter(isTaskOverdue).length;
+    const rank={Mendesak:3,Tinggi:2,Normal:1};const rows=all.filter(x=>(!q||[x.title,x.note].some(v=>String(v||'').toLowerCase().includes(q)))&&(!st||(x.status||'Belum Dimulai')===st)&&(!pr||(x.priority||'Normal')===pr));
+    rows.sort((a,b)=>sort==='priority'?(rank[b.priority||'Normal']||0)-(rank[a.priority||'Normal']||0)||(a.due||'9999').localeCompare(b.due||'9999'):sort==='newest'?(b.created||'').localeCompare(a.created||'')||(b.id||'').localeCompare(a.id||''):sort==='title'?(a.title||'').localeCompare(b.title||'','id'):(a.due||'9999').localeCompare(b.due||'9999')||(rank[b.priority||'Normal']||0)-(rank[a.priority||'Normal']||0));
+    const body=rows.map(x=>{const status=x.status||'Belum Dimulai',priority=x.priority||'Normal';return `<tr><td class="task-title-cell"><strong>${esc(x.title||'Tanpa judul')}</strong><small>${esc(x.note||'Tanpa keterangan')}</small></td><td>${fmt(x.due)}${isTaskOverdue(x)?'<br><span class="task-overdue">Terlambat</span>':''}</td><td><span class="task-priority ${priority.toLowerCase()}">${esc(priority)}</span></td><td><select aria-label="Status tugas" onchange="updateTask('${esc(x.id)}',this.value)" style="border:1px solid #e3e8ef;border-radius:7px;padding:6px;font-size:10px;background:#fff"><option ${status==='Belum Dimulai'?'selected':''}>Belum Dimulai</option><option ${status==='Dalam Proses'?'selected':''}>Dalam Proses</option><option ${status==='Selesai'?'selected':''}>Selesai</option></select></td><td><div class="task-actions"><button type="button" onclick="editTask('${esc(x.id)}')">Edit</button><button type="button" class="delete" onclick="deleteItem('tasks','${esc(x.id)}')">Hapus</button></div></td></tr>`});
+    document.getElementById('taskTable').innerHTML=table(['Nama Tugas','Tenggat','Prioritas','Status','Aksi'],body);
+  }
+  function editTask(itemId){const x=db.tasks.find(v=>v.id===itemId);if(!x)return;document.getElementById('taskEditId').value=x.id;taskTitle.value=x.title||'';taskDue.value=x.due||'';taskPriority.value=x.priority||'Normal';taskStatus.value=x.status||'Belum Dimulai';taskNote.value=x.note||'';document.getElementById('taskFormHeading').textContent='Edit Tugas';document.getElementById('taskSubmitBtn').textContent='Perbarui Tugas';document.getElementById('taskCancelBtn').style.display='inline-block';document.getElementById('taskEditor').scrollIntoView({behavior:'smooth',block:'start'})}
+  function resetTaskForm(){document.getElementById('taskForm').reset();document.getElementById('taskEditId').value='';taskPriority.value='Normal';taskStatus.value='Belum Dimulai';document.getElementById('taskFormHeading').textContent='Tambah Tugas';document.getElementById('taskSubmitBtn').textContent='Tambah Tugas';document.getElementById('taskCancelBtn').style.display='none'}
+  ['taskSearch','taskFilterStatus','taskFilterPriority','taskSort'].forEach(k=>document.getElementById(k).addEventListener(k==='taskSearch'?'input':'change',renderTasks));
   function renderActivityTable(){const q=(document.getElementById('activitySearch')?.value||'').trim().toLowerCase(),date=document.getElementById('activityFilterDate')?.value||'',status=document.getElementById('activityFilterStatus')?.value||'';const rows=[...(db.activities||[])].filter(x=>(!q||[x.title,x.desc,x.result,x.location,x.unit,x.people].some(v=>String(v||'').toLowerCase().includes(q)))&&(!date||x.date===date)&&(!status||x.status===status)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.time||'').localeCompare(x.time||'')).map(x=>`<tr><td>${fmt(x.date)}<br><small>${esc(x.time||'')}</small></td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.unit||'Tanpa unit')} · ${esc(x.location||'Lokasi belum diisi')}</small></td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><div class="row-actions"><button onclick="viewActivity('${x.id}')">Detail</button><button onclick="editActivity('${x.id}')">Edit</button><button class="delete" onclick="deleteItem('activities','${x.id}')">Hapus</button></div></td></tr>`);document.getElementById('activityTable').innerHTML=table(['Tanggal / Waktu','Aktivitas','Status','Aksi'],rows);}
   function resetActivityForm(){const form=document.getElementById('activityForm');form.reset();activityEditId.value='';activityDate.value=today();document.getElementById('activitySubmitBtn').textContent='Simpan Aktivitas';document.getElementById('activityCancelBtn').style.display='none';document.querySelector('#page-catatan .panel .panel-title').textContent='Tambah Aktivitas';}
   function editActivity(itemId){const x=db.activities.find(v=>v.id===itemId);if(!x)return;showPage('catatan');activityEditId.value=x.id;activityDate.value=x.date||today();activityTime.value=x.time||'';activityTitle.value=x.title||'';activityLocation.value=x.location||'';activityUnit.value=x.unit||'';activityDesc.value=x.desc||'';activityResult.value=x.result||'';activityStatus.value=x.status||'Selesai';activityPeople.value=x.people||'';activityNote.value=x.note||'';document.getElementById('activitySubmitBtn').textContent='Perbarui Aktivitas';document.getElementById('activityCancelBtn').style.display='inline-block';document.querySelector('#page-catatan .panel .panel-title').textContent='Edit Aktivitas';document.getElementById('activityForm').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -449,7 +490,7 @@
   </style><small>WORKLOG PRO · CATATAN KERJA</small><h1>${esc(x.title)}</h1><p>${fmt(x.date)} · ${esc(x.time||'Waktu tidak dicatat')}</p><section>${pairs.map((p,i)=>`<div class="cell ${i>=6?'wide':''}"><div class="label">${p[0]}</div><div class="value">${esc(p[1])}</div></div>`).join('')}</section><p style="margin-top:25px"><button onclick="window.print()">Cetak Detail</button></p></html>`);w.document.close();}
   document.getElementById('activitySearch').addEventListener('input',renderActivityTable);document.getElementById('activityFilterDate').addEventListener('change',renderActivityTable);document.getElementById('activityFilterStatus').addEventListener('change',renderActivityTable);
   function deleteItem(group,itemId){if(confirm('Hapus data ini?')){db[group]=db[group].filter(x=>x.id!==itemId);saveDB()}}
-  function updateTask(itemId,status){const x=db.tasks.find(x=>x.id===itemId);if(x){x.status=status;saveDB()}}
+  function updateTask(itemId,status){const x=db.tasks.find(x=>x.id===itemId);if(x){x.status=status;x.updated=new Date().toISOString();saveDB()}}
   function renderArchive(){const q=(document.getElementById('archiveSearch')?.value||'').toLowerCase(),date=document.getElementById('archiveDate')?.value||'';const rows=(db.activities||[]).filter(x=>(!q||x.title.toLowerCase().includes(q)||String(x.desc).toLowerCase().includes(q))&&(!date||x.date===date)).sort((x,y)=>y.date.localeCompare(x.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.desc||'')}</small></td><td>${esc(x.location||'—')}</td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><div class="row-actions"><button onclick="viewActivity('${x.id}')">Detail</button><button onclick="editActivity('${x.id}')">Edit</button><button class="delete" onclick="deleteItem('activities','${x.id}')">Hapus</button></div></td></tr>`);const el=document.getElementById('archiveTable');if(el)el.innerHTML=table(['Tanggal','Aktivitas','Lokasi','Status','Aksi'],rows)}
   document.getElementById('archiveSearch').addEventListener('input',renderArchive);document.getElementById('archiveDate').addEventListener('change',renderArchive);
   function exportBackup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});downloadBlob(blob,'worklog-pro-backup-'+today()+'.json')}
