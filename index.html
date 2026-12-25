@@ -97,6 +97,22 @@
     .agenda-actions{display:flex;gap:8px;flex-wrap:wrap}
     @media(max-width:600px){.calendar-grid{gap:3px}.calendar-day{min-height:55px;padding:5px;border-radius:8px}.calendar-day .day-dots{margin-top:6px}.calendar-weekday{font-size:8px;padding:5px 0}.calendar-toolbar{gap:7px}.calendar-toolbar strong{min-width:130px;font-size:13px}.selected-agenda{align-items:flex-start;flex-direction:column}}
 
+  
+    /* Stage 4 — Disposition management */
+    .dis-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 18px}
+    .dis-summary-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+    .dis-summary-card span{display:block;color:var(--muted);font-size:10px;font-weight:700;line-height:1.4}
+    .dis-summary-card strong{display:block;color:var(--navy);font-size:25px;margin-top:7px}
+    .dis-summary-card.overdue strong{color:var(--red)}
+    .dis-priority{font-size:9px;font-weight:800;border-radius:20px;padding:4px 8px;background:#edf1f7;color:#52627a;white-space:nowrap}
+    .dis-priority.tinggi{background:var(--orange-soft);color:var(--orange)}.dis-priority.mendesak{background:#fbecec;color:var(--red)}
+    .dis-overdue{display:inline-block;margin-top:4px;color:var(--red);font-size:9px;font-weight:800}
+    .dis-detail{display:grid;gap:5px;min-width:170px;max-width:310px;white-space:normal}
+    .dis-detail small{color:var(--muted);line-height:1.45}
+    .dis-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .dis-history{margin-top:10px;padding:10px;background:#f7f8fb;border-radius:9px;font-size:10px;line-height:1.6;color:#65738a}
+    @media(max-width:760px){.dis-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dis-summary-card:last-child{grid-column:span 2}}
+
   </style>
 </head>
 <body>
@@ -205,20 +221,33 @@
       </section>
 
       <section class="page" id="page-disposisi">
-        <div class="page-heading"><div class="eyebrow">INSTRUCTION TRACKER</div><h1>Disposisi</h1><p>Catat arahan, instruksi, dan tindak lanjut pekerjaan.</p></div>
+        <div class="page-heading"><div class="eyebrow">INSTRUCTION TRACKER</div><h1>Manajemen Disposisi</h1><p>Kelola arahan kedinasan, penanggung jawab, tenggat, dan hasil tindak lanjut secara terstruktur.</p></div>
         <div class="notice">Catat hanya informasi kedinasan yang memang boleh disimpan pada perangkat pribadi. Hindari memasukkan isi surat atau data yang bersifat rahasia/terbatas tanpa izin.</div>
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Tambah Catatan Disposisi</div><div class="panel-sub">Dokumentasikan instruksi dan batas waktu tindak lanjut</div></div></div>
-          <form id="disposisiForm"><div class="form-grid">
+        <div class="dis-summary-grid">
+          <div class="dis-summary-card"><span>Total Disposisi</span><strong id="disTotal">0</strong></div>
+          <div class="dis-summary-card"><span>Belum Ditindaklanjuti</span><strong id="disPending">0</strong></div>
+          <div class="dis-summary-card"><span>Dalam Proses</span><strong id="disProgress">0</strong></div>
+          <div class="dis-summary-card"><span>Selesai</span><strong id="disDone">0</strong></div>
+          <div class="dis-summary-card overdue"><span>Terlambat</span><strong id="disOverdue">0</strong></div>
+        </div>
+        <div class="panel" id="disposisiEditor"><div class="panel-head"><div><div class="panel-title" id="disFormHeading">Tambah Disposisi</div><div class="panel-sub">Dokumentasikan sumber instruksi dan rencana tindak lanjut</div></div></div>
+          <form id="disposisiForm"><input type="hidden" id="disEditId"><div class="form-grid">
             <div class="field"><label for="disDate">Tanggal Diterima</label><input type="date" id="disDate" required></div>
             <div class="field"><label for="disDue">Batas Waktu</label><input type="date" id="disDue"></div>
-            <div class="field"><label for="disFrom">Asal Disposisi</label><input id="disFrom" placeholder="Pemberi arahan / unit asal"></div>
-            <div class="field"><label for="disNumber">Nomor Surat / Referensi</label><input id="disNumber" placeholder="Opsional"></div>
+            <div class="field"><label for="disFrom">Pemberi / Asal Disposisi</label><input id="disFrom" placeholder="Nama pejabat atau unit asal"></div>
+            <div class="field"><label for="disNumber">Nomor Surat / Referensi</label><input id="disNumber" placeholder="Nomor surat atau referensi"></div>
             <div class="field full"><label for="disSubject">Perihal</label><input id="disSubject" required placeholder="Ringkasan perihal"></div>
-            <div class="field full"><label for="disInstruction">Instruksi / Tindak Lanjut</label><textarea id="disInstruction" placeholder="Uraian arahan yang perlu ditindaklanjuti..."></textarea></div>
+            <div class="field full"><label for="disInstruction">Instruksi / Arahan</label><textarea id="disInstruction" placeholder="Uraian arahan yang perlu ditindaklanjuti..."></textarea></div>
+            <div class="field"><label for="disAssignee">Penanggung Jawab / Pelaksana</label><input id="disAssignee" placeholder="Nama pelaksana atau unit"></div>
+            <div class="field"><label for="disPriority">Prioritas</label><select id="disPriority"><option>Normal</option><option>Tinggi</option><option>Mendesak</option></select></div>
             <div class="field"><label for="disStatus">Status</label><select id="disStatus"><option>Belum Ditindaklanjuti</option><option>Dalam Proses</option><option>Selesai</option></select></div>
-          </div><div class="form-actions"><button class="primary-btn" type="submit">Simpan Disposisi</button></div></form>
+            <div class="field full"><label for="disResult">Hasil / Catatan Tindak Lanjut</label><textarea id="disResult" placeholder="Catat progres atau hasil penyelesaian..."></textarea></div>
+          </div><div class="form-actions"><button class="primary-btn" type="submit" id="disSubmitBtn">Simpan Disposisi</button><button class="secondary-btn" type="button" id="disCancelBtn" onclick="resetDisposisiForm()" style="display:none">Batal Edit</button></div></form>
         </div>
-        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Disposisi</div><div class="panel-sub">Pantau tindak lanjut arahan</div></div></div><div id="disposisiTable"></div></div>
+        <div class="panel"><div class="panel-head"><div><div class="panel-title">Daftar Disposisi</div><div class="panel-sub">Cari, filter, dan pantau tindak lanjut arahan</div></div></div>
+          <div class="filter-row"><input type="search" id="disSearch" placeholder="Cari perihal, nomor, pemberi, pelaksana..."><select id="disFilterStatus"><option value="">Semua Status</option><option>Belum Ditindaklanjuti</option><option>Dalam Proses</option><option>Selesai</option></select><select id="disFilterPriority"><option value="">Semua Prioritas</option><option>Normal</option><option>Tinggi</option><option>Mendesak</option></select></div>
+          <div id="disposisiTable"></div>
+        </div>
       </section>
 
       <section class="page" id="page-tugas">
@@ -304,7 +333,7 @@
     document.getElementById('progressText').textContent=pct+'%';document.getElementById('progressFill').style.width=pct+'%';document.getElementById('completedText').textContent=done+' selesai';document.getElementById('remainingText').textContent=(t.length-done)+' belum selesai';
     renderActivityTable();
     renderAgendaTable();renderCalendar();
-    document.getElementById('disposisiTable').innerHTML=table(['Tanggal','Perihal','Asal','Batas Waktu','Status','Aksi'],[...d].sort((x,y)=>y.date.localeCompare(x.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td><strong>${esc(x.subject)}</strong><br><small>${esc(x.instruction||'')}</small></td><td>${esc(x.from||'—')}</td><td>${fmt(x.due)}</td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><button class="text-link" onclick="deleteItem('disposisi','${x.id}')">Hapus</button></td></tr>`));
+    renderDisposisi();
     document.getElementById('taskTable').innerHTML=table(['Tugas','Tenggat','Prioritas','Status','Aksi'],[...t].sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')).map(x=>`<tr><td><strong>${esc(x.title)}</strong><br><small>${esc(x.note||'')}</small></td><td>${fmt(x.due)}</td><td>${esc(x.priority)}</td><td><select aria-label="Status tugas" onchange="updateTask('${x.id}',this.value)" style="border:1px solid #e3e8ef;border-radius:7px;padding:5px;font-size:10px"><option ${x.status==='Belum Dimulai'?'selected':''}>Belum Dimulai</option><option ${x.status==='Dalam Proses'?'selected':''}>Dalam Proses</option><option ${x.status==='Selesai'?'selected':''}>Selesai</option></select></td><td><button class="text-link" onclick="deleteItem('tasks','${x.id}')">Hapus</button></td></tr>`));
     ['Activities','Agenda','Disposisi','Tasks'].forEach((n,i)=>document.getElementById('report'+n).textContent=[a,g,d,t][i].length);
     document.getElementById('profileInput').value=db.profile?.name||'Pengguna Personal';document.getElementById('unitInput').value=db.profile?.unit||'Staf Sekretariat DPRD';
@@ -345,7 +374,32 @@
   }
   function resetAgendaForm(){document.getElementById('agendaForm').reset();agendaEditId.value='';agendaDate.value=calendarSelectedDate||today();agendaStatus.value='Terjadwal';document.getElementById('agendaFormHeading').textContent='Tambah Agenda';document.getElementById('agendaSubmitBtn').textContent='Simpan Agenda';document.getElementById('agendaCancelBtn').style.display='none'}
   ['agendaSearch','agendaFilterDate','agendaFilterStatus'].forEach(id=>document.getElementById(id).addEventListener(id==='agendaSearch'?'input':'change',renderAgendaTable));
-  document.getElementById('disposisiForm').addEventListener('submit',e=>{e.preventDefault();db.disposisi.push({id:id(),date:disDate.value,due:disDue.value,from:disFrom.value,number:disNumber.value,subject:disSubject.value.trim(),instruction:disInstruction.value,status:disStatus.value});saveDB();e.target.reset();disDate.value=today();alert('Catatan disposisi berhasil disimpan.')});
+  document.getElementById('disposisiForm').addEventListener('submit',e=>{e.preventDefault();const editId=document.getElementById('disEditId').value;const previous=db.disposisi.find(x=>x.id===editId);const payload={date:disDate.value,due:disDue.value,from:disFrom.value.trim(),number:disNumber.value.trim(),subject:disSubject.value.trim(),instruction:disInstruction.value.trim(),assignee:disAssignee.value.trim(),priority:disPriority.value,status:disStatus.value,result:disResult.value.trim()};if(editId&&previous){const history=Array.isArray(previous.history)?previous.history.slice():[];if((previous.status||'Belum Ditindaklanjuti')!==payload.status)history.push({status:payload.status,at:new Date().toISOString(),note:payload.result||'Status diperbarui'});Object.assign(previous,payload,{history,updated:new Date().toISOString()});}else{db.disposisi.push({id:id(),...payload,history:[{status:payload.status,at:new Date().toISOString(),note:'Disposisi dicatat'}],created:new Date().toISOString()});}saveDB();resetDisposisiForm();alert(editId?'Disposisi berhasil diperbarui.':'Disposisi berhasil disimpan.')});
+
+  function isDisOverdue(x){return !!(x.due&&x.due<today()&&x.status!=='Selesai')}
+  function renderDisposisi(){
+    const all=db.disposisi||[],q=(document.getElementById('disSearch')?.value||'').trim().toLowerCase(),st=document.getElementById('disFilterStatus')?.value||'',pr=document.getElementById('disFilterPriority')?.value||'';
+    document.getElementById('disTotal').textContent=all.length;
+    document.getElementById('disPending').textContent=all.filter(x=>(x.status||'Belum Ditindaklanjuti')==='Belum Ditindaklanjuti').length;
+    document.getElementById('disProgress').textContent=all.filter(x=>x.status==='Dalam Proses').length;
+    document.getElementById('disDone').textContent=all.filter(x=>x.status==='Selesai').length;
+    document.getElementById('disOverdue').textContent=all.filter(isDisOverdue).length;
+    const rows=all.filter(x=>(!q||[x.subject,x.instruction,x.from,x.number,x.assignee,x.result].some(v=>String(v||'').toLowerCase().includes(q)))&&(!st||(x.status||'Belum Ditindaklanjuti')===st)&&(!pr||(x.priority||'Normal')===pr)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>{
+      const priority=x.priority||'Normal',history=Array.isArray(x.history)?x.history:[];
+      const hist=history.length?`<details><summary>Riwayat (${history.length})</summary><div class="dis-history">${history.slice().reverse().map(h=>`${esc(h.status||'')} · ${esc(h.at?new Date(h.at).toLocaleString('id-ID'):'')}<br>${esc(h.note||'')}`).join('<hr style="border:0;border-top:1px solid #e3e8ef">')}</div></details>`:'';
+      return `<tr><td>${fmt(x.date)}</td><td><div class="dis-detail"><strong>${esc(x.subject)}</strong><small>${esc(x.number||'Tanpa nomor referensi')}<br>${esc(x.instruction||'')}</small>${hist}</div></td><td>${esc(x.from||'—')}<br><small>${esc(x.assignee||'Pelaksana belum ditentukan')}</small></td><td>${fmt(x.due)}${isDisOverdue(x)?'<br><span class="dis-overdue">Terlambat</span>':''}</td><td><span class="dis-priority ${priority.toLowerCase()}">${esc(priority)}</span><br><span class="badge ${statusClass(x.status)}">${esc(x.status||'Belum Ditindaklanjuti')}</span></td><td><div class="dis-row-actions"><button class="text-link" onclick="editDisposisi('${x.id}')">Edit</button><button class="text-link" onclick="deleteItem('disposisi','${x.id}')">Hapus</button></div></td></tr>`;
+    });
+    document.getElementById('disposisiTable').innerHTML=table(['Diterima','Perihal & Instruksi','Pemberi / Pelaksana','Tenggat','Prioritas / Status','Aksi'],rows);
+  }
+  function editDisposisi(itemId){
+    const x=db.disposisi.find(v=>v.id===itemId);if(!x)return;
+    document.getElementById('disEditId').value=x.id;disDate.value=x.date||today();disDue.value=x.due||'';disFrom.value=x.from||'';disNumber.value=x.number||'';disSubject.value=x.subject||'';disInstruction.value=x.instruction||'';disAssignee.value=x.assignee||'';disPriority.value=x.priority||'Normal';disStatus.value=x.status||'Belum Ditindaklanjuti';disResult.value=x.result||'';
+    document.getElementById('disFormHeading').textContent='Edit Disposisi';document.getElementById('disSubmitBtn').textContent='Perbarui Disposisi';document.getElementById('disCancelBtn').style.display='inline-block';document.getElementById('disposisiEditor').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function resetDisposisiForm(){
+    document.getElementById('disposisiForm').reset();document.getElementById('disEditId').value='';disDate.value=today();disPriority.value='Normal';disStatus.value='Belum Ditindaklanjuti';document.getElementById('disFormHeading').textContent='Tambah Disposisi';document.getElementById('disSubmitBtn').textContent='Simpan Disposisi';document.getElementById('disCancelBtn').style.display='none';
+  }
+  ['disSearch','disFilterStatus','disFilterPriority'].forEach(k=>document.getElementById(k).addEventListener(k==='disSearch'?'input':'change',renderDisposisi));
   document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();db.tasks.push({id:id(),title:taskTitle.value.trim(),due:taskDue.value,priority:taskPriority.value,status:taskStatus.value,note:taskNote.value});saveDB();e.target.reset();alert('Tugas berhasil ditambahkan.')});
   function renderActivityTable(){const q=(document.getElementById('activitySearch')?.value||'').trim().toLowerCase(),date=document.getElementById('activityFilterDate')?.value||'',status=document.getElementById('activityFilterStatus')?.value||'';const rows=[...(db.activities||[])].filter(x=>(!q||[x.title,x.desc,x.result,x.location,x.unit,x.people].some(v=>String(v||'').toLowerCase().includes(q)))&&(!date||x.date===date)&&(!status||x.status===status)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.time||'').localeCompare(x.time||'')).map(x=>`<tr><td>${fmt(x.date)}<br><small>${esc(x.time||'')}</small></td><td><strong>${esc(x.title)}</strong><br><small>${esc(x.unit||'Tanpa unit')} · ${esc(x.location||'Lokasi belum diisi')}</small></td><td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td><td><div class="row-actions"><button onclick="viewActivity('${x.id}')">Detail</button><button onclick="editActivity('${x.id}')">Edit</button><button class="delete" onclick="deleteItem('activities','${x.id}')">Hapus</button></div></td></tr>`);document.getElementById('activityTable').innerHTML=table(['Tanggal / Waktu','Aktivitas','Status','Aksi'],rows);}
   function resetActivityForm(){const form=document.getElementById('activityForm');form.reset();activityEditId.value='';activityDate.value=today();document.getElementById('activitySubmitBtn').textContent='Simpan Aktivitas';document.getElementById('activityCancelBtn').style.display='none';document.querySelector('#page-catatan .panel .panel-title').textContent='Tambah Aktivitas';}
@@ -375,6 +429,22 @@
     .agenda-status.selesai{background:#e7f5ef;color:#23866a}.agenda-status.berlangsung{background:#eaf1fb;color:#4776bd}.agenda-status.dibatalkan{background:#fbecec;color:#bd5a5a}
     .agenda-actions{display:flex;gap:8px;flex-wrap:wrap}
     @media(max-width:600px){.calendar-grid{gap:3px}.calendar-day{min-height:55px;padding:5px;border-radius:8px}.calendar-day .day-dots{margin-top:6px}.calendar-weekday{font-size:8px;padding:5px 0}.calendar-toolbar{gap:7px}.calendar-toolbar strong{min-width:130px;font-size:13px}.selected-agenda{align-items:flex-start;flex-direction:column}}
+
+  
+    /* Stage 4 — Disposition management */
+    .dis-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 18px}
+    .dis-summary-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+    .dis-summary-card span{display:block;color:var(--muted);font-size:10px;font-weight:700;line-height:1.4}
+    .dis-summary-card strong{display:block;color:var(--navy);font-size:25px;margin-top:7px}
+    .dis-summary-card.overdue strong{color:var(--red)}
+    .dis-priority{font-size:9px;font-weight:800;border-radius:20px;padding:4px 8px;background:#edf1f7;color:#52627a;white-space:nowrap}
+    .dis-priority.tinggi{background:var(--orange-soft);color:var(--orange)}.dis-priority.mendesak{background:#fbecec;color:var(--red)}
+    .dis-overdue{display:inline-block;margin-top:4px;color:var(--red);font-size:9px;font-weight:800}
+    .dis-detail{display:grid;gap:5px;min-width:170px;max-width:310px;white-space:normal}
+    .dis-detail small{color:var(--muted);line-height:1.45}
+    .dis-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .dis-history{margin-top:10px;padding:10px;background:#f7f8fb;border-radius:9px;font-size:10px;line-height:1.6;color:#65738a}
+    @media(max-width:760px){.dis-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dis-summary-card:last-child{grid-column:span 2}}
 
   </style><small>WORKLOG PRO · CATATAN KERJA</small><h1>${esc(x.title)}</h1><p>${fmt(x.date)} · ${esc(x.time||'Waktu tidak dicatat')}</p><section>${pairs.map((p,i)=>`<div class="cell ${i>=6?'wide':''}"><div class="label">${p[0]}</div><div class="value">${esc(p[1])}</div></div>`).join('')}</section><p style="margin-top:25px"><button onclick="window.print()">Cetak Detail</button></p></html>`);w.document.close();}
   document.getElementById('activitySearch').addEventListener('input',renderActivityTable);document.getElementById('activityFilterDate').addEventListener('change',renderActivityTable);document.getElementById('activityFilterStatus').addEventListener('change',renderActivityTable);
